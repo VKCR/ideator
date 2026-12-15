@@ -2,28 +2,18 @@
 
 A personal tool for brainstorming tech startup ideas by learning from startups that are already working elsewhere.
 
-ideator collects evidence about rising startups from public sources and turns each one into a standardized profile. It then mines those profiles for new ideas using named strategies, with geographic arbitrage into France as the first one. Each candidate idea goes through automated due diligence before it reaches you for review in a local dashboard.
+ideator collects evidence about rising startups from public sources and turns each one into a standardized profile. It then mines those profiles for new ideas using named strategies. Ideas can be put through automated market research, and everything can be browsed in a local dashboard.
 
 This document is a **functional specification**: it describes what ideator does and how it behaves. The technical architecture is covered in a separate document.
 
 ---
 
-## 1. Goals and non-goals
-
-### Goals
+## 1. Goals
 
 - **Surface ideas with evidence behind them.** Every idea traces back to real startups and to the signals that show those startups are working.
-- **Make transfer to a target market the main question.** The question is "would this work in France, and does it already exist there?", not just "is this startup interesting?"
-- **Support several mining strategies.** Geographic arbitrage is first, but the system makes it straightforward to add new strategies.
+- **Support several mining strategies.** The system makes it straightforward to add new strategies.
+- **Check whether ideas transfer.** For each idea, assess whether it would work in a target market and whether it already exists there.
 - **Grow sources one at a time.** Start with whatever is free and easy, and add sources later without reworking the rest.
-- **Get better from your reviews.** Your decisions on ideas shape what comes up next.
-
-### Non-goals
-
-- **Not a multi-user product.** There is one user, no accounts, and no sharing.
-- **Not a general startup database.** Profiles exist to feed idea generation, not to be a full Crunchbase replacement.
-- **Not a founder-fit filter.** ideator does not rank ideas by the user's skills or by vertical.
-- **Not non-tech businesses.** Restaurants, retail shops, leisure venues and similar businesses are out of scope (see §3.2).
 
 ---
 
@@ -37,21 +27,17 @@ This document is a **functional specification**: it describes what ideator does 
 | **Momentum score** | A score per startup computed from its signals, weighted by type, strength and recency. |
 | **Lens** | A mining strategy that takes one or more profiles and produces candidate ideas, such as geographic arbitrage or vertical swap. |
 | **Idea** | A candidate startup concept produced by a lens. It links to the profiles that inspired it. |
-| **Target market** | The market an idea is assessed against. France first, then EU, then World. |
-| **Assessment** | The automated due-diligence report on an idea for a given target market. |
-| **Review** | Your decision on an idea (shortlist, park or discard), with an optional reason and notes. |
+| **Assessment** | An automated due-diligence report on an idea, done for a target market. Target markets are, in order of priority: France, EU, World. |
 
 ---
 
 ## 3. Pipeline
 
-ideator runs as five stages. Each stage can be re-run on its own, and each stage only processes what is new or changed since its last run.
+ideator runs as four stages. Each stage can be re-run on its own, and each stage only processes what is new or changed since its last run.
 
 ```
-Collect ──▶ Profile ──▶ Mine ──▶ Assess ──▶ Review
-(signals)   (startups)  (ideas)  (diligence) (you)
-                                                │
-            ◀──────────── feedback ─────────────┘
+Collect ──▶ Profile ──▶ Mine ──▶ Assess
+(signals)   (startups)  (ideas)  (diligence)
 ```
 
 ### 3.1 Collect: gather signals
@@ -94,9 +80,6 @@ Signals and descriptions are resolved to a single company, even when sources spe
 | Stage | Latest known funding stage and total raised |
 | Signals | The full dated list of signals, with links |
 | Momentum score | Computed from the signals |
-| Tech filter | Pass or fail, with a reason |
-
-**Tech filter.** A startup passes only if software or technology is central to its value proposition. Physical-only businesses (restaurants, retail, leisure venues, local services without a tech product) are marked as excluded and are never mined. They stay in the database so they are not re-processed.
 
 Profiles are **living**: new signals update the momentum score, and changed descriptions update the breakdown fields. The profile keeps the date each field was last updated.
 
@@ -121,7 +104,7 @@ Every idea has these fields:
 - **Target market:** the market it is aimed at
 - **Breakdown:** the same fields as a profile (problem, customer, model, distribution, enabler)
 
-**Deduplication.** When different lenses or runs produce essentially the same idea, they are merged into one idea, and all of its inspirations are kept.
+Lens runs are **idempotent**: running a lens again on the same profiles does not produce duplicate ideas.
 
 ### 3.4 Assess: automated due diligence
 
@@ -136,37 +119,24 @@ Each idea gets an **assessment** for its target market. The assessment is a stru
 | **Key risks** | The main reasons this might fail. |
 | **Verdict** | Promising, Uncertain or Weak, with a confidence level and a one-paragraph rationale. |
 
-- An assessment is dated and can be re-run. A previous assessment is kept as history and never overwritten.
-- If an assessment finds a strong local equivalent, the idea is flagged automatically but is not deleted. That a startup succeeded in France is useful information in its own right.
-
-### 3.5 Review: your decisions
-
-In the dashboard, you give each idea one of these statuses:
-
-- **New:** not yet reviewed (the default)
-- **Shortlisted:** worth pursuing
-- **Parked:** interesting but not now
-- **Discarded:** with a reason from a short list (already exists locally, market too small, blocked by regulation, not interesting, not tech, other) plus free text
-
-You can also:
-
-- Add notes to any idea or profile
-- Trigger a fresh assessment, or an assessment for a different target market
-- Mark a profile as "more like this" or "not relevant"
-
-**Feedback.** Review decisions shape future runs: discard reasons and "more like this" / "not relevant" marks adjust how ideas are ranked and which profiles lenses focus on.
+An assessment is dated and can be re-run. A previous assessment is kept as history and never overwritten.
 
 ---
 
 ## 4. Dashboard
 
-ideator runs as a **local web server** with a dashboard UI. Main views:
+ideator is used through a dashboard served by a **local web server**:
 
-1. **Ideas inbox.** New ideas ranked by verdict and the momentum of their inspirations. Can be filtered by lens, target market, verdict and status.
-2. **Idea detail.** The pitch, the breakdown, links to inspiration profiles, the full assessment with sources, assessment history, notes and review actions.
-3. **Startups.** A searchable, filterable table of profiles (vertical, model, customer, country, stage, momentum). Each row opens the profile detail with its signal timeline.
-4. **Trends.** The output of the trend-cluster lens: clusters with their member startups and momentum over time.
-5. **Sources and runs.** Each configured source with its status, the time of its last run, item counts and errors. You can start any stage manually from here.
+| Section | What you can do there |
+|---|---|
+| **Overview** | See the latest startups, ideas and assessments at a glance, along with the startups whose momentum is rising fastest. |
+| **Startups** | Browse, search and filter the startup cards. Open one to see its full profile, its signal timeline and the ideas it inspired. |
+| **Ideas** | Browse, search and filter the results of lens runs, and launch new ones. Open an idea to see its pitch, its breakdown, the startups that inspired it and its assessments. |
+| **Assessments** | Browse the results of market research runs, and launch new ones on a chosen idea and target market. |
+| **Sources** | See the configured data sources, switch them on or off, and launch a collection. |
+| **Runs** | Follow the progress of every run (collection, lens, market research), and look up past runs and their errors. |
+
+Startups, ideas and assessments link to one another, so you can move from an idea to its inspirations or its market research in one click. Runs execute in the background, so you can keep browsing while they progress.
 
 ---
 
@@ -180,21 +150,3 @@ ideator runs as a **local web server** with a dashboard UI. Main views:
   - Funding news feeds (tech press RSS feeds, and EU-focused startup news for local competition)
   - Public revenue disclosures (founders publishing their MRR or ARR)
 - **Manual input.** You can add a startup by pasting a URL. It then goes through the same Profile → Mine → Assess flow.
-
----
-
-## 6. Target markets
-
-- **France** is the default and the only target market at first.
-- The target market is a **setting**, not hard-coded. The EU, specific EU countries, and "World" can be added later. Assessments and the geographic-arbitrage lens take the target market as a parameter.
-- Arbitrage can run **in both directions**. A French success that is missing elsewhere is also worth knowing about, even if it is not the main use.
-
----
-
-## 7. Open questions
-
-- **Run cadence:** on demand only, or scheduled (for example a nightly collect and a weekly mine)?
-- **Your own ideas:** should you be able to submit your own idea for assessment, without an inspiring startup behind it?
-- **Running cost:** mining and assessment will likely rely on LLM calls and web research. Should there be a per-run budget or limit?
-- **Staleness:** when does a signal or an assessment count as too old to trust, and should it then be refreshed automatically?
-- **Ranking:** how exactly should momentum, verdict and your feedback combine into one ordering of the inbox?
