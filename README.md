@@ -1,10 +1,10 @@
-# ideator
+# Ideator
 
 A personal tool for brainstorming tech startup ideas by learning from startups that are already working elsewhere.
 
-ideator collects evidence about rising startups from public sources and turns each one into a standardized profile. It then mines those profiles for new ideas using named strategies. Ideas can be put through automated market research, and everything can be browsed in a local dashboard.
+Ideator collects evidence about rising startups from public sources and turns each one into a standardized profile. It then mines those profiles for new ideas using named strategies. Ideas can be put through automated market research, and everything can be browsed in a local dashboard.
 
-This document is a **functional specification**: it describes what ideator does and how it behaves. The technical architecture is covered in a separate document.
+This document is a **functional specification**: it describes what Ideator does and how it behaves. The technical architecture is covered in a separate document.
 
 ---
 
@@ -21,50 +21,28 @@ This document is a **functional specification**: it describes what ideator does 
 
 | Concept | Definition |
 |---|---|
-| **Source** | A place ideator gets information from, such as an incubator directory, a funding news feed or a launch platform. Sources are plug-ins. |
-| **Signal** | One piece of dated evidence that a startup is rising, such as "accepted into YC W26", "raised a €12M Series A" or "reports $1M ARR". Each signal has a type, a strength, a date and a link to where it came from. |
+| **Source** | A place Ideator gets information from, such as an incubator directory, a funding news feed or a launch platform. Sources are plug-ins. |
 | **Startup profile** | A standardized card for one company, built by merging every signal and description gathered about it. |
-| **Momentum score** | A score per startup computed from its signals, weighted by type, strength and recency. |
+| **Signal** | One piece of dated evidence that a startup is rising, such as "accepted into YC W26", "raised a €12M Series A" or "reports $1M ARR". Each signal has a type, a date and a link to where it came from. |
+| **Momentum score** | A score per startup computed from its signals, weighted by strength and recency. |
 | **Lens** | A mining strategy that takes one or more profiles and produces candidate ideas, such as geographic arbitrage or vertical swap. |
 | **Idea** | A candidate startup concept produced by a lens. It links to the profiles that inspired it. |
 | **Assessment** | An automated due-diligence report on an idea, done for a target market. Target markets are, in order of priority: France, EU, World. |
 
 ---
 
-## 3. Pipeline
+## 3. How it works
 
-ideator runs as four stages. Each stage can be re-run on its own, and each stage only processes what is new or changed since its last run.
+Ideator works in three steps, each launched separately. Each step uses the results of the previous one.
 
 ```
-Collect ──▶ Profile ──▶ Mine ──▶ Assess
-(signals)   (startups)  (ideas)  (diligence)
+Ingest ────▶ Mine ───▶ Assess
+(startups)   (ideas)   (diligence)
 ```
 
-### 3.1 Collect: gather signals
+### 3.1 Ingest: build startup profiles
 
-- Each **source** produces raw items such as a company listing, a funding article or a launch post.
-- Each item is turned into one or more **signals** with these fields:
-  - `type`: one of the signal types below
-  - `date`: when the event happened, not when it was collected
-  - `value`: an amount, a batch name or a metric, where one applies
-  - `source` and `url`: where the signal came from
-  - `strength`: set by signal type and adjustable in configuration
-- Indicative signal types, from weakest to strongest:
-
-  | Strength | Signal type | Examples |
-  |---|---|---|
-  | Low | Launch / visibility | Product Hunt launch, Show HN, press mention |
-  | Low–Medium | Selection | Accepted into a recognized incubator or accelerator |
-  | Medium | Funding | Pre-seed, seed or Series A or later (scaled by amount) |
-  | Medium–High | Growth proxies | Fast headcount growth, many job openings, rising web traffic |
-  | High | Revenue / PMF | Public revenue or ARR figures, profitability, verified MRR |
-
-- Collection is **idempotent**: running it twice does not duplicate signals.
-- Every signal keeps its original source link, so nothing is shown without provenance.
-
-### 3.2 Profile: build standardized startup cards
-
-Signals and descriptions are resolved to a single company, even when sources spell the name differently or use different domains. Each company gets one **startup profile** with these fields:
+Ingestion scrapes the enabled sources (YC batches, funding articles, launch posts, etc.) and aggregates what it finds into one **startup profile** per company, even when sources spell the name differently or use different domains. Each profile has these fields:
 
 | Field | Description |
 |---|---|
@@ -79,11 +57,37 @@ Signals and descriptions are resolved to a single company, even when sources spe
 | Enabler ("why now") | The technology, regulation or behaviour shift that makes it possible now |
 | Stage | Latest known funding stage and total raised |
 | Signals | The full dated list of signals, with links |
-| Momentum score | Computed from the signals |
+| Momentum score | How strongly the startup is rising now, computed from its signals (see below) |
 
-Profiles are **living**: new signals update the momentum score, and changed descriptions update the breakdown fields. The profile keeps the date each field was last updated.
+Each **signal** in a profile has these fields:
 
-### 3.3 Mine: generate ideas through lenses
+- `type`: one of the signal types below
+- `date`: when the event happened, not when it was collected
+- `value`: an amount, a batch name or a metric, where one applies
+- `source` and `url`: where the signal came from
+
+Each signal type has a strength, adjustable in configuration. Indicative types, from weakest to strongest:
+
+| Strength | Signal type | Examples |
+|---|---|---|
+| Low | Launch / visibility | Product Hunt launch, Show HN, press mention |
+| Low–Medium | Selection | Accepted into a recognized incubator or accelerator |
+| Medium | Funding | Pre-seed, seed or Series A or later (scaled by amount) |
+| Medium–High | Growth proxies | Fast headcount growth, many job openings, rising web traffic |
+| High | Revenue / PMF | Public revenue or ARR figures, profitability, verified MRR |
+
+The **momentum score** is the sum of a startup's signals, each weighted by its strength and its age:
+
+```
+momentum = Σ strength × recency
+```
+
+- **Strength** comes from the signal type, and is scaled by the amount for funding and revenue.
+- **Recency** starts at 1 and halves every 6 months (adjustable in configuration), so the score falls when no new signals arrive.
+
+Profiles are **living**: ingesting again adds new signals, updates the momentum score and refreshes fields whose source descriptions changed. Each event is recorded as one signal, even if several sources report it. The profile keeps the date each field was last updated.
+
+### 3.2 Mine: generate ideas through lenses
 
 A **lens** is a named, self-contained strategy. It takes profiles as input and outputs ideas. Lenses can be switched on or off and run separately. Initial lenses:
 
@@ -106,7 +110,7 @@ Every idea has these fields:
 
 Lens runs are **idempotent**: running a lens again on the same profiles does not produce duplicate ideas.
 
-### 3.4 Assess: automated due diligence
+### 3.3 Assess: automated due diligence
 
 Each idea gets an **assessment** for its target market. The assessment is a structured report in which every claim cites its sources:
 
@@ -125,16 +129,16 @@ An assessment is dated and can be re-run. A previous assessment is kept as histo
 
 ## 4. Dashboard
 
-ideator is used through a dashboard served by a **local web server**:
+Ideator is used through a dashboard served by a **local web server**:
 
 | Section | What you can do there |
 |---|---|
 | **Overview** | See the latest startups, ideas and assessments at a glance, along with the startups whose momentum is rising fastest. |
+| **Sources** | See the configured data sources, switch them on or off, and launch an ingestion. |
 | **Startups** | Browse, search and filter the startup cards. Open one to see its full profile, its signal timeline and the ideas it inspired. |
 | **Ideas** | Browse, search and filter the results of lens runs, and launch new ones. Open an idea to see its pitch, its breakdown, the startups that inspired it and its assessments. |
 | **Assessments** | Browse the results of market research runs, and launch new ones on a chosen idea and target market. |
-| **Sources** | See the configured data sources, switch them on or off, and launch a collection. |
-| **Runs** | Follow the progress of every run (collection, lens, market research), and look up past runs and their errors. |
+| **Runs** | Follow the progress of every run (ingestion, lens, market research), and look up past runs and their errors. |
 
 Startups, ideas and assessments link to one another, so you can move from an idea to its inspirations or its market research in one click. Runs execute in the background, so you can keep browsing while they progress.
 
@@ -142,11 +146,11 @@ Startups, ideas and assessments link to one another, so you can move from an ide
 
 ## 5. Data sources
 
-- Sources are **plug-ins** with a common contract: fetch raw items, then turn them into signals and descriptions. Adding a source requires no change to the other stages.
-- Sources can be switched on and off individually, and each one has its own schedule.
+- Sources are **plug-ins** with a common contract: fetch raw items, then extract the signals and descriptions that feed startup profiles. Adding a source requires no change to the rest of the app.
+- Sources can be switched on and off individually.
 - **Start with free, easy sources** and add paid or harder ones later. Candidates for the first set:
   - Public incubator and accelerator directories (for example Y Combinator's company directory)
   - Launch platforms (Product Hunt, Show HN)
   - Funding news feeds (tech press RSS feeds, and EU-focused startup news for local competition)
   - Public revenue disclosures (founders publishing their MRR or ARR)
-- **Manual input.** You can add a startup by pasting a URL. It then goes through the same Profile → Mine → Assess flow.
+- **Manual input.** You can add a startup by pasting a URL. Ideator builds its profile from that page, and it can then be used like any other startup.
