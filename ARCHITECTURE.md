@@ -24,11 +24,9 @@ The user launches each of these from the dashboard or the API:
 
 | Action | The user chooses | What it does | LLM cost |
 |---|---|---|---|
-| **Ingest** | Optionally, a startup URL | Builds startup profiles: scrapes the given URL, or all enabled sources by default, merges what it finds into new or existing profiles, then updates their embeddings | Low |
-| **Mine** | A lens, the startups to use and a target market | Generates ideas | High |
+| **Ingest** | Optionally, a startup URL | Builds startup profiles: scrapes the given URL, or all enabled sources by default, then generates the profiles and embeddings of startups with new or changed items | Low |
+| **Mine** | A lens, the startups to use, a target market and, optionally, whether to force the run | Generates ideas | High |
 | **Assess** | One idea and one target market | Researches the idea and writes a cited report | High |
-
-Profiles can also be rebuilt from the stored raw items, for example after a prompt change.
 
 Launching an action creates a **run**, which the worker executes in the background while tracking its status, progress, errors and LLM cost.
 
@@ -50,7 +48,7 @@ A separate process that executes queued runs and records their progress, errors 
 
 ### Database
 
-Holds raw scraped items, signals, profiles, ideas, assessments, embeddings and runs. Actions exchange data only through it.
+Holds raw scraped items, profiles, ideas, assessments, embeddings and runs. Actions exchange data only through it.
 
 ### Plug-ins
 
@@ -58,7 +56,7 @@ Each source and each lens is a self-contained module that follows a common inter
 
 ### Configuration
 
-A configuration file holds the strength of each signal type, the recency half-life, the model used for each task and the spending caps.
+A configuration file holds the model used for each task and the spending caps.
 
 ---
 
@@ -79,6 +77,6 @@ A configuration file holds the strength of each signal type, the recency half-li
 
 ## 5. Key rules
 
-1. **No repeated work.** Ingest compares each scraped item, such as a company listing or an article, with the version already in the database. Only items that are new or whose content has changed are sent to the LLM and used to update profiles. A Mine run is identified by a hash of its inputs, prompt version and model, and is skipped if an identical run has already succeeded, unless the user forces it.
+1. **No repeated work.** Ingest regenerates a startup's profile only if one of its scraped items, such as a directory listing or an article, is new or has changed. Unless forced, a Mine run is skipped if the same lens has already run on the same startups and target market, and their profiles have not changed since.
 2. **Provenance.** Scraped items are stored in their original form and linked to wherever relevant.
 3. **History.** Past runs are kept with their date, parameters and outcome. Ideas and assessments from earlier runs stay available after new ones.
