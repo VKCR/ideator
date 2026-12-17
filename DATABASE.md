@@ -74,11 +74,11 @@ A profile is regenerated from all its raw items when one of them has a more rece
 |---|---|
 | `action` | Ingest, mine or assess |
 | `params` | JSON: the options chosen at launch, such as the URL, lens, startups, idea, target market or force option |
-| `status` | Queued, running, succeeded or failed |
+| `status` | Queued, running, succeeded, failed or skipped |
 | `progress`, `error`, `llm_cost` | Updated by the worker |
 | `created_at`, `started_at`, `finished_at` | Timestamps |
 
-The worker takes the oldest queued run, so this table is also the queue. Before executing a Mine run that is not forced, it looks for an earlier successful run with the same lens, startups and target market, and skips the new one if none of its startups has been updated since.
+The worker takes the oldest queued run, so this table is also the queue. Before executing a Mine run that is not forced, it looks for an earlier successful run with the same lens, startups and target market, and marks the new one as skipped if none of its startups has been updated since.
 
 ### `plugins`
 
