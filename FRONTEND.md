@@ -56,3 +56,25 @@ Once a run is launched, the app polls the API until it finishes, then refreshes 
 ## 5. Look and feel
 
 The interface is built with Tailwind and shadcn/ui components. It favours dense, readable lists over decoration, and is designed for desktop screens.
+
+Every page shares the same frame, with a fixed sidebar on the left and the page content on the right:
+
+```
+┌─────────────┬──────────────────────────────────────┐
+│ Ideator     │ Startups                      [Mine] │
+│             ├──────────────────────────────────────┤
+│ Overview    │ Search   Vertical ▾   Stage ▾        │
+│ Sources     ├──────────────────────────────────────┤
+│ Startups    │ Acme      Invoicing   Seed           │
+│ Ideas       │ Globex    Logistics   Series A       │
+│ Assessments │ Initech   HR          Pre-seed       │
+│ Runs        │ ...                                  │
+│             │                                      │
+│ ● Ingest 40%│                                      │
+└─────────────┴──────────────────────────────────────┘
+```
+
+- **Sidebar:** links to the six sections, with the current run at the bottom.
+- **List pages:** title and launch button at the top, then search and filters, then the results.
+- **Detail pages:** a header with the name and key facts, the main content below, and related items in a column on the right, such as the ideas a startup inspired.
+- **Launch forms:** open in a dialog on top of the current page.
