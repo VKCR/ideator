@@ -15,7 +15,24 @@ Read the relevant doc before changing an area, and update it in the same change 
 
 ## Commands
 
-There is no code yet, so there are no commands. Once the tooling exists, list here how to install, run the app, run all tests or a single one, lint, create a migration and regenerate the API client.
+Backend, from `backend/`:
+
+- Install: `uv sync`
+- Run all tests: `uv run pytest`
+- Run one test: `uv run pytest tests/test_file.py::test_name`
+- Lint and format: `uv run ruff check --fix` and `uv run ruff format`
+
+Frontend, from `frontend/`:
+
+- Install: `pnpm install`
+- Run: `pnpm dev`, on http://localhost:5173
+- Run all tests: `pnpm test`
+- Run one test: `pnpm test src/file.test.ts -t "test name"`
+- Lint and check types: `pnpm lint` and `pnpm typecheck`
+- Build: `pnpm build`
+- Add a shadcn/ui component: `pnpm dlx shadcn@latest add <name>`
+
+Not available yet: starting the API and worker, creating a migration and regenerating the API client. Add each command here once it exists.
 
 ## Rules
 
