@@ -1,0 +1,58 @@
+# Frontend
+
+This document gives an overview of how Ideator's frontend is organized. For the overall design of the app, see [ARCHITECTURE](ARCHITECTURE.md). For the endpoints it calls, see [BACKEND](BACKEND.md).
+
+---
+
+## 1. Code organization
+
+```
+frontend/src/
+├── pages/        One folder per dashboard section
+├── components/   Shared elements: tables, filters, cards, status badges
+├── api/          Generated TypeScript client and data-fetching hooks
+└── main          App shell, navigation and routes
+```
+
+---
+
+## 2. Pages
+
+Routes are handled by React Router.
+
+| Route | Shows | Launches |
+|---|---|---|
+| `/` | Latest startups, ideas and assessments, and recently funded startups | – |
+| `/sources` | Sources, with their on/off switches | Ingest |
+| `/startups` | Startup cards, with search and filters | Mine |
+| `/startups/:id` | Full profile, the pages it was built from and the ideas it inspired | – |
+| `/ideas` | Ideas, with search and filters | Assess |
+| `/ideas/:id` | Pitch, breakdown, inspirations and assessments | – |
+| `/assessments` | Assessments, with search and filters | – |
+| `/assessments/:id` | Full report | – |
+| `/runs` | Current and past runs | – |
+| `/runs/:id` | Parameters, progress, cost and error of a run | – |
+
+---
+
+## 3. Data
+
+- **Server data** is fetched and cached by TanStack Query, through one hook per endpoint.
+- **Filters, search and sorting** are stored in the URL, so a filtered list can be bookmarked and survives going back.
+- **Types** come from the generated client, which is regenerated when the API changes.
+
+---
+
+## 4. Runs
+
+Each action has a launch form, which opens from the page listed above.
+
+The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option.
+
+Once a run is launched, the app polls the API until it finishes, then refreshes the data it affects. If a lens run is skipped, the app says so and offers to force it. An indicator in the navigation shows the current run and its progress on every page.
+
+---
+
+## 5. Look and feel
+
+The interface is built with Tailwind and shadcn/ui components. It favours dense, readable lists over decoration, and is designed for desktop screens.
