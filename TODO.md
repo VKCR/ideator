@@ -1,10 +1,6 @@
 # Stack
-- Create global ARCHITECTURE.md document
-  - Implement the skeleton dashboard
-- Implement data scraping
-- Implement data processing
-  - Leverage LLMs?
-- Implement various lenses
-  - With agents
-- Implement due diligence agent
-  - With agents
+- Create markdown files describing the application
+- Customize my Claude Code setup to enable best devex
+- Start by implementing the "wiring" of the app + the DB
+- Then implement the various actions
+- Finally implement the various lenses and sources

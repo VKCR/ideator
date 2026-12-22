@@ -25,7 +25,7 @@ The user launches each of these from the dashboard or the API:
 | Action | The user chooses | What it does | LLM cost |
 |---|---|---|---|
 | **Ingest** | Optionally, a startup URL | Builds startup profiles: scrapes the given URL, or all enabled sources by default, then generates the profiles and embeddings of startups with new or changed items | Low |
-| **Mine** | A lens, the startups to use, a target market and, optionally, whether to force the run | Generates ideas | High |
+| **Mine** | A lens, its parameters and, optionally, whether to force the run | Generates ideas | High |
 | **Assess** | One idea and one target market | Researches the idea and writes a cited report | High |
 
 Launching an action creates a **run**, which the worker executes in the background while tracking its status, progress, errors and LLM cost.
@@ -64,7 +64,7 @@ A configuration file holds the model used for each task and the spending caps.
 
 | Concern | Choice |
 |---|---|
-| Frontend | Vite, React, TypeScript, TanStack Query |
+| Frontend | Vite, React, TypeScript, React Router, TanStack Query, Tailwind, shadcn/ui |
 | API | Python, FastAPI |
 | Storage | SQLite, with SQLAlchemy for access and Alembic for migrations |
 | Scraping | httpx, feedparser |
@@ -77,6 +77,6 @@ A configuration file holds the model used for each task and the spending caps.
 
 ## 5. Key rules
 
-1. **No repeated work.** Ingest regenerates a startup's profile only if one of its scraped items, such as a directory listing or an article, is new or has changed. Unless forced, a Mine run is skipped if the same lens has already run on the same startups and target market, and their profiles have not changed since.
+1. **No repeated work.** Ingest regenerates a startup's profile only if one of its scraped items, such as a directory listing or an article, is new or has changed. Unless forced, a Mine run is skipped if the same lens has already run with the same parameters, and the profiles it draws on have not changed since.
 2. **Provenance.** Scraped items are stored in their original form and linked to wherever relevant.
 3. **History.** Past runs are kept with their date, parameters and outcome. Ideas and assessments from earlier runs stay available after new ones.

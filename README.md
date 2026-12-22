@@ -23,7 +23,7 @@ This document is a **functional specification**: it describes what Ideator does 
 |---|---|
 | **Source** | A place Ideator gets information from, such as an incubator directory, a funding news feed or a launch platform. Sources are plug-ins. |
 | **Startup profile** | A standardized card for one company, built by merging everything gathered about it. It describes what the company does and its traction: incubator, funding stage and revenue stage. |
-| **Lens** | A mining strategy that takes one or more profiles and produces candidate ideas, such as geographic arbitrage or vertical swap. |
+| **Lens** | A mining strategy that produces candidate ideas from startup profiles, such as geographic arbitrage or vertical swap. |
 | **Idea** | A candidate startup concept produced by a lens. It links to the profiles that inspired it. |
 | **Assessment** | An automated due-diligence report on an idea, done for a target market. Target markets are, in order of priority: France, EU, World. |
 
@@ -63,7 +63,7 @@ Profiles are **living**: when there is new or changed information about a startu
 
 ### 3.2 Mine: generate ideas through lenses
 
-A **lens** is a named, self-contained strategy. It takes profiles as input and outputs ideas. Lenses can be switched on or off and run separately. Initial lenses:
+A **lens** is a named, self-contained strategy. Each lens has its own input parameters, such as a set of startups, a target market or a free-text theme, and outputs ideas. Initial lenses:
 
 | Lens | What it does | Example output |
 |---|---|---|
@@ -82,7 +82,7 @@ Every idea has these fields:
 - **Target market:** the market it is aimed at
 - **Breakdown:** the same fields as a profile (problem, customer, model, distribution, enabler)
 
-Lens runs are **idempotent**: running a lens again on unchanged profiles does not produce duplicate ideas. A run can be forced to get new ideas from the same profiles.
+Lens runs are **idempotent**: running a lens again with the same parameters on unchanged profiles does not produce duplicate ideas. A run can be forced to get new ideas from the same profiles.
 
 ### 3.3 Assess: automated due diligence
 

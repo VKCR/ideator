@@ -29,7 +29,8 @@ The API and the worker are two processes that share this code.
 | `GET /startups`, `/startups/{id}` | Browse startups, or get one with its scraped items and the ideas it inspired |
 | `GET /ideas`, `/ideas/{id}` | Browse ideas, or get one with its inspirations and assessments |
 | `GET /assessments`, `/assessments/{id}` | Browse assessments, or get a full report |
-| `GET /plugins`, `PATCH /plugins/{kind}/{key}` | List sources and lenses, and switch them on or off |
+| `GET /sources`, `PATCH /sources/{name}` | List sources, and switch them on or off |
+| `GET /lenses` | List lenses and the parameters each one accepts |
 | `POST /runs` | Launch an action with its parameters |
 | `GET /runs`, `/runs/{id}` | Browse runs, or follow the progress of one |
 
@@ -60,9 +61,8 @@ A run interrupted by a crash is marked as failed when the worker restarts.
 
 ### Mine
 
-1. Unless the run is forced, look for an earlier identical run whose startups have not been updated since. If there is one, skip this run.
-2. Load the chosen profiles and pass them to the lens.
-3. Save the ideas, linked to the startups that inspired them.
+1. Call the lens with its parameters and the force option.
+2. Save the ideas it returns, linked to the startups that inspired them, or mark the run as skipped.
 
 ### Assess
 
@@ -78,9 +78,11 @@ Sources and lenses are Python classes, listed in a registry by name.
 | Plug-in | Receives | Returns |
 |---|---|---|
 | **Source** | Nothing | Scraped items, each with its URL, content and publication date |
-| **Lens** | Startup profiles and a target market | Ideas, each with the startups that inspired it |
+| **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
-Plug-ins do not access the database: the actions load their input and save their output.
+Each lens declares the parameters it accepts and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
+
+Saving is left to the actions, so that every plug-in's output is stored the same way.
 
 ---
 
