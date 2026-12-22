@@ -1,6 +1,6 @@
 # Testing
 
-This document describes how Ideator is tested. For the code being tested, see [BACKEND](BACKEND.md) and [FRONTEND](FRONTEND.md). The commands to run are in [CLAUDE](CLAUDE.md).
+This document describes how Ideator is tested. For the code being tested, see [BACKEND](BACKEND.md) and [FRONTEND](FRONTEND.md). The commands to run are in [CLAUDE](../CLAUDE.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # Ideator architecture
 
-This document describes the technical architecture of Ideator at a high level: its components, its tech stack and the rules that shape it. For what the app does and how it behaves, see the [README](README.md).
+This document describes the technical architecture of Ideator at a high level: its components, its tech stack and the rules that shape it. For what the app does and how it behaves, see the [README](../README.md).
 
 ---
 
