@@ -44,7 +44,27 @@ Not available yet: starting the API and worker, creating a migration and regener
 - When running the app to check a change, use the development database. Never touch the real one, which holds the user's data.
 - Ask before launching anything that spends LLM credits.
 
-## Before calling a change done
+## Making a change
 
-- Run the tests and linters for the side you changed.
-- For interface changes, check the result in the browser, including the console.
+The main session works directly on `main`. A sub-agent that writes code works in its own worktree and branch. Whoever writes the change is its **author**.
+
+Every change goes through these steps in order:
+
+1. **Check.** The author runs the tests and linters for the side changed. For interface changes, they also check the result in the browser, including the console.
+2. **Review loop.** The author and the `reviewer` sub-agent go back and forth until the bugs are ironed out, as described below.
+3. **Final review.** The user always reviews the change themselves. Show them the change, the main problems the loop fixed, and anything left open. Wait for their explicit approval.
+4. **Land.** Commit to `main`, or merge the branch into it, then push.
+
+If the user asks for edits in the final review, go back to step 1.
+
+### Review loop
+
+The main session runs the loop, including when the author is a sub-agent. In each round:
+
+1. Start a new `reviewer`. Tell it what to review, what the change is meant to do, and every finding from earlier rounds with the author's answer.
+2. If it approves, the loop ends. Leave the change as it is, and pass any remaining nits on to the user.
+3. Otherwise, the author fixes each blocking finding or disputes it with evidence, fixes nits where it is quick and safe, and repeats the checks. Then start the next round.
+
+Stop after 5 rounds, or sooner if the same finding keeps coming back. The change has then not passed: take the open findings to the user.
+
+A branch must be up to date with `main` when it is reviewed. If `main` has moved by the time it lands, update the branch and repeat the checks. If that causes conflicts or failures, go back to step 1.
