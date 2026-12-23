@@ -28,6 +28,12 @@ function Details({ run }: { run: Run }) {
   return (
     <div className="max-w-2xl space-y-6">
       {isActive(run) && <ProgressBar value={run.progress} />}
+      {run.status === 'queued' && (
+        <p className="text-sm text-muted-foreground">
+          Runs are executed one at a time, by the worker. If nothing happens,
+          check that it is running, on the same database as the API.
+        </p>
+      )}
       {run.error && (
         <p
           role="alert"

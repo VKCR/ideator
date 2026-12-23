@@ -2,6 +2,7 @@ import {
   Building2,
   ClipboardCheck,
   Database,
+  LayoutDashboard,
   Lightbulb,
   ListChecks,
   type LucideIcon,
@@ -15,6 +16,7 @@ import { ACTIONS } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 const SECTIONS: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/sources', label: 'Sources', icon: Database },
   { to: '/startups', label: 'Startups', icon: Building2 },
   { to: '/ideas', label: 'Ideas', icon: Lightbulb },

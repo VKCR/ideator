@@ -165,7 +165,7 @@ def _found_pages(messages: list[ModelMessage], characters: int) -> list[FoundPag
         details = message.provider_details if isinstance(message, ModelResponse) else None
         for annotation in (details or {}).get("annotations", []):
             citation = annotation.get("url_citation") or {}
-            url = citation.get("url") or ""
+            url = _clean(citation.get("url") or "")
             if url.startswith(("http://", "https://")) and url not in pages:
                 pages[url] = FoundPage(
                     url=url,

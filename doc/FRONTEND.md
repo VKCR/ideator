@@ -12,7 +12,7 @@ frontend/src/
 ├── components/   Shared elements: tables, filters, cards, status badges
 ├── api/          Generated TypeScript client and data-fetching hooks
 ├── lib/          Logic shared by the pages, such as filters stored in the URL
-└── main          App shell, navigation and routes
+└── App           Routes. The shell and its navigation are in `components/Layout`
 ```
 
 ---
@@ -32,7 +32,7 @@ Routes are handled by React Router.
 | `/assessments` | Assessments, with search and filters | – |
 | `/assessments/:id` | Full report | – |
 | `/runs` | Current and past runs | – |
-| `/runs/:id` | Parameters, progress, cost and error of a run | – |
+| `/runs/:id` | Parameters, progress, cost and error of a run | A skipped Mine run again, by force |
 
 ---
 

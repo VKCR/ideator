@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { queryClient } from '@/api/queryClient'
 import { Layout } from '@/components/Layout'
@@ -8,6 +8,7 @@ import { AssessmentPage } from '@/pages/assessments/AssessmentPage'
 import { AssessmentsPage } from '@/pages/assessments/AssessmentsPage'
 import { IdeaPage } from '@/pages/ideas/IdeaPage'
 import { IdeasPage } from '@/pages/ideas/IdeasPage'
+import { OverviewPage } from '@/pages/OverviewPage'
 import { RunPage } from '@/pages/runs/RunPage'
 import { RunsPage } from '@/pages/runs/RunsPage'
 import { SourcesPage } from '@/pages/sources/SourcesPage'
@@ -18,7 +19,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <Navigate to="/startups" replace /> },
+      { path: '/', element: <OverviewPage /> },
       { path: '/sources', element: <SourcesPage /> },
       { path: '/startups', element: <StartupsPage /> },
       { path: '/startups/:id', element: <StartupPage /> },

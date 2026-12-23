@@ -208,13 +208,13 @@ def test_research_returns_the_pages_found_once_each(
         {"url": "https://a.test/", "title": " A\n page", "content": "x" * 10_000},
         {"url": "https://a.test/", "title": "Again", "content": ""},
         {"url": "javascript:alert(1)", "title": "Not a page", "content": ""},
-        {"url": "https://b.test/"},
+        {"url": "https://b.test/\ud83d"},
     ]
     research = asyncio.run(model.research("openai/any", "Instructions", "Prompt"))
     assert research.notes == "Notes"
     assert [(page.url, page.title) for page in research.pages] == [
         ("https://a.test/", "A page"),
-        ("https://b.test/", "https://b.test/"),
+        ("https://b.test/?", "https://b.test/?"),
     ]
     assert len(research.pages[0].excerpt) == get_config().web_search.characters_per_result
     assert costs == [0.5]

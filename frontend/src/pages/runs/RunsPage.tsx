@@ -45,52 +45,60 @@ export function RunsPage() {
         />
       </div>
       <QueryState query={query}>
-        {({ items, total }) => (
-          <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Run</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Result</TableHead>
-                  <TableHead>Launched</TableHead>
-                  <TableHead className="text-right">Duration</TableHead>
-                  <TableHead className="text-right">Cost</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((run) => (
-                  <TableRow key={run.id}>
-                    <TableCell>
-                      <Link
-                        to={`/runs/${run.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {ACTIONS[run.action]} #{run.id}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <RunStatusBadge status={run.status} />
-                    </TableCell>
-                    <TableCell className="max-w-md truncate text-muted-foreground">
-                      {run.error ?? run.message}
-                    </TableCell>
-                    <TableCell>{formatDateTime(run.created_at)}</TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {run.started_at && run.finished_at
-                        ? formatDuration(run.started_at, run.finished_at)
-                        : '–'}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatCost(run.llm_cost)}
-                    </TableCell>
+        {({ items, total }) =>
+          total === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {action || status
+                ? 'No run matches these filters.'
+                : 'No run yet.'}
+            </p>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Run</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Result</TableHead>
+                    <TableHead>Launched</TableHead>
+                    <TableHead className="text-right">Duration</TableHead>
+                    <TableHead className="text-right">Cost</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <Pagination total={total} noun="run" />
-          </>
-        )}
+                </TableHeader>
+                <TableBody>
+                  {items.map((run) => (
+                    <TableRow key={run.id}>
+                      <TableCell>
+                        <Link
+                          to={`/runs/${run.id}`}
+                          className="font-medium hover:underline"
+                        >
+                          {ACTIONS[run.action]} #{run.id}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <RunStatusBadge status={run.status} />
+                      </TableCell>
+                      <TableCell className="max-w-md truncate text-muted-foreground">
+                        {run.error ?? run.message}
+                      </TableCell>
+                      <TableCell>{formatDateTime(run.created_at)}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {run.started_at && run.finished_at
+                          ? formatDuration(run.started_at, run.finished_at)
+                          : '–'}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatCost(run.llm_cost)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <Pagination total={total} noun="run" />
+            </>
+          )
+        }
       </QueryState>
     </Page>
   )

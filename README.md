@@ -128,3 +128,23 @@ Startups, ideas and assessments link to one another, so you can move from an ide
   - Funding news feeds (tech press RSS feeds, and EU-focused startup news for local competition)
   - Public revenue disclosures (founders publishing their MRR or ARR)
 - **Manual input.** You can add a startup by pasting a URL. Ideator builds its profile from that page, and it can then be used like any other startup.
+
+---
+
+## 6. Getting started
+
+This first version includes the Y Combinator source, pasted pages, the geographic arbitrage lens and assessments. The other sources and lenses described above are still to come.
+
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 26, [pnpm](https://pnpm.io/) and an [OpenRouter](https://openrouter.ai/) API key.
+
+1. Install the dependencies: `uv sync` in `backend/`, and `pnpm install` in `frontend/`.
+2. Put your key in `backend/.env`: `OPENROUTER_API_KEY=...`
+3. Choose the database in each terminal used for the backend: `export IDEATOR_DB=data/ideator.db`. Without it, Ideator uses the development database, `data/dev.db`.
+4. Create the database, or update it after a new version: `uv run alembic upgrade head` in `backend/`.
+5. Start the three programs, each in its own terminal:
+   - the API: `uv run uvicorn api.main:app` in `backend/`
+   - the worker: `uv run python -m worker` in `backend/`
+   - the dashboard: `pnpm dev` in `frontend/`
+6. Open http://localhost:5173 and launch an ingestion from **Sources**.
+
+The first ingestion covers about 850 startups, takes about 7 minutes and costs about $0.50. A lens run costs about $0.20 for five ideas, and an assessment about $0.25. The models used and the most a run can spend are set in `backend/config.toml`.

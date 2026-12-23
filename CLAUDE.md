@@ -45,7 +45,7 @@ Hooks in `.claude/hooks/` format, lint and type-check each edited file, and run 
 
 Model calls need `OPENROUTER_API_KEY` in `backend/.env`. To check an ingestion on a few startups, start the worker with `IDEATOR_MAX_PROFILES=5`: the others wait for the next ingestion.
 
-Not built yet: the overview page. Update this list as they are added.
+Built so far: the Y Combinator source, pasted pages and the geographic arbitrage lens. Update this list as other sources and lenses are added.
 
 ## Rules
 

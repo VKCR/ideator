@@ -180,6 +180,12 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
               {idea.latest_assessment ? (
                 <Link to={`/assessments/${idea.latest_assessment.id}`}>
                   <VerdictBadge verdict={idea.latest_assessment.verdict} />
+                  {idea.latest_assessment.target_market !==
+                    idea.target_market && (
+                    <div className="text-muted-foreground">
+                      for {MARKETS[idea.latest_assessment.target_market]}
+                    </div>
+                  )}
                 </Link>
               ) : (
                 '–'

@@ -16,7 +16,7 @@ export function QueryState<T>({
     return (
       <div role="alert" className="space-y-3">
         <p className="text-destructive">
-          Could not load this page. {query.error.message}
+          Could not load this. {query.error.message}
         </p>
         <Button variant="outline" onClick={() => void query.refetch()}>
           Try again

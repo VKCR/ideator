@@ -47,10 +47,16 @@ export async function unwrap<T>(
   if (!response.ok || data === undefined) {
     throw new ApiError(
       response.status,
-      reasonOf(error) ?? `The API answered ${response.status}`,
+      reasonOf(error) ?? describe(response.status),
     )
   }
   return data
+}
+
+function describe(status: number): string {
+  // What the development server answers when nothing listens behind it.
+  if (status === 502) return 'The API is not running'
+  return `The API answered ${status}`
 }
 
 function reasonOf(error: unknown): string | undefined {
