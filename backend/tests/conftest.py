@@ -3,6 +3,7 @@ import socket
 from collections.abc import Iterator
 from pathlib import Path
 
+import pydantic_ai.models
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from config import BACKEND_DIR
 from db.session import new_session
+from tests.fakes import models as models
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -20,6 +22,9 @@ def no_network(monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*_: object) -> None:
         raise AssertionError("Tests must not use the network")
 
+    monkeypatch.setattr(pydantic_ai.models, "ALLOW_MODEL_REQUESTS", False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test")
+    monkeypatch.delenv("IDEATOR_MAX_PROFILES", raising=False)
     monkeypatch.setattr(socket.socket, "connect", refuse)
     monkeypatch.setattr(socket, "getaddrinfo", refuse)
 

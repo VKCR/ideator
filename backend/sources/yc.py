@@ -26,8 +26,14 @@ class _Meta(BaseModel):
 
 
 class _Company(BaseModel):
-    """The fields to keep. The others are left out because they are clutter, such as the logo, or
-    because they change without saying anything new, such as the team size."""
+    """The fields to keep. The others are left out for one of three reasons:
+
+    - They are clutter, such as the logo.
+    - They change without saying anything new, such as the team size.
+    - They mislead the model. The regions put every American company in "America / Canada", which
+      reads as a market served. The stage is "Early" for nearly every company, which reads as a
+      funding stage.
+    """
 
     name: str
     former_names: list[str] = []
@@ -37,11 +43,9 @@ class _Company(BaseModel):
     one_liner: str | None = None
     long_description: str | None = None
     all_locations: str | None = None
-    regions: list[str] = []
     industry: str | None = None
     subindustry: str | None = None
     tags: list[str] = []
-    stage: str | None = None
 
 
 class _Listing(_Company):
@@ -76,8 +80,7 @@ class YCombinator:
         for batch in batches:
             page = _get(client, meta.batches[batch].api)
             for listing in TypeAdapter(list[_Listing]).validate_json(page):
-                if listing.status != "Inactive":
-                    yield _to_item(listing)
+                yield _to_item(listing)
 
 
 def _get(client: httpx.Client, url: str) -> bytes:
@@ -95,4 +98,5 @@ def _to_item(listing: _Listing) -> ScrapedItem:
         published_at=(
             datetime.fromtimestamp(listing.launched_at, UTC) if listing.launched_at else None
         ),
+        active=listing.status != "Inactive",
     )

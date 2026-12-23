@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from api import runs, sources
+from api import runs, sources, startups
 from db.session import check_schema
 
 
@@ -18,3 +18,4 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Ideator", lifespan=_lifespan)
 app.include_router(runs.router)
 app.include_router(sources.router)
+app.include_router(startups.router)

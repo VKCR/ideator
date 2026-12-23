@@ -6,6 +6,12 @@ export type Run = Schemas['RunOut']
 export type RunStatus = Schemas['RunStatus']
 export type Action = Schemas['Action']
 export type Source = Schemas['SourceOut']
+export type Startup = Schemas['StartupDetail']
+export type StartupSummary = Schemas['StartupSummary']
+export type FundingStage = Schemas['FundingStage']
+export type RevenueStage = Schemas['RevenueStage']
+export type StartupSort = Schemas['StartupSort']
+export type Vertical = Schemas['Vertical']
 
 export const client = createClient<paths>({ baseUrl: '/api' })
 

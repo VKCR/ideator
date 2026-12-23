@@ -43,7 +43,9 @@ Frontend, from `frontend/`:
 
 Hooks in `.claude/hooks/` format, lint and type-check each edited file, and run every check and test when Claude tries to finish. If something fails, fix it only if your own changes caused it or the user asked you to. Otherwise change nothing and tell the user what fails: the hook then lets you finish. In a new worktree, run both install commands first.
 
-Not built yet: startup profiles and embeddings, pasted URLs, Mine, Assess, and the pages that show them. Update this list as they are added.
+Model calls need `OPENROUTER_API_KEY` in `backend/.env`. To check an ingestion on a few startups, start the worker with `IDEATOR_MAX_PROFILES=5`: the others wait for the next ingestion.
+
+Not built yet: pasted URLs, Mine, Assess, and the pages that show them. Update this list as they are added.
 
 ## Rules
 

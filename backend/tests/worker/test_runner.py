@@ -4,8 +4,9 @@ import pytest
 from sqlalchemy.orm import Session
 
 from actions import ACTIONS
-from actions.base import ActionError, ActionFunction, Outcome, RunContext
+from actions.base import ActionFunction, Outcome, RunContext
 from db.models import Action, Run, RunStatus, SourceSetting
+from errors import RunError
 from worker.runner import execute_next_run, fail_interrupted_runs
 
 
@@ -62,7 +63,7 @@ def test_progress_is_visible_during_the_run(session: Session, use) -> None:
 
 @pytest.mark.parametrize(
     ("error", "shown"),
-    [(ActionError("Site is down"), "Site is down"), (KeyError("x"), "KeyError: 'x'")],
+    [(RunError("Site is down"), "Site is down"), (KeyError("x"), "KeyError: 'x'")],
 )
 def test_a_failed_run_keeps_its_error(session: Session, use, error: Exception, shown: str) -> None:
     run = queue(session)

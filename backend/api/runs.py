@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select, text
 
 from actions import ingest
-from api.deps import Page, PagingDep, SessionDep
+from api.deps import IdPath, Page, PagingDep, SessionDep
 from db.models import Action, Run, RunStatus
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -71,7 +71,7 @@ def list_runs(
 
 
 @router.get("/{run_id}", responses={404: {"description": "Unknown run"}})
-def get_run(run_id: int, session: SessionDep) -> RunOut:
+def get_run(run_id: IdPath, session: SessionDep) -> RunOut:
     run = session.get(Run, run_id)
     if run is None:
         raise HTTPException(404, "Unknown run")

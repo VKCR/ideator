@@ -57,3 +57,10 @@ def test_list(client: TestClient, session: Session) -> None:
 
 def test_unknown_run(client: TestClient) -> None:
     assert client.get("/runs/1").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path", ["/runs/99999999999999999999", "/runs?offset=99999999999999999999"]
+)
+def test_numbers_too_large_for_the_database(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 422

@@ -26,13 +26,17 @@ PLATFORMS = {
     "twitter.com",
     "x.com",
     "ycombinator.com",
+    "youtu.be",
     "youtube.com",
 }
 # Sites shared by many companies, but where a subdomain can belong to a single one.
 SHARED_HOSTS = {
     "apps.apple.com",
+    "calendly.com",
     "chromewebstore.google.com",
     "docs.google.com",
+    "drive.google.com",
+    "forms.gle",
     "github.com",
     "github.io",
     "gitlab.com",

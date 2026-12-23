@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatCost, formatDuration } from './format'
+import { formatCost, formatDate, formatDuration, formatEuros } from './format'
 
 it.each([
   [0, '0 s'],
@@ -18,4 +18,15 @@ it.each([
   [1.234, '$1.23'],
 ])('formats a cost of %d dollars', (dollars, text) => {
   expect(formatCost(dollars)).toBe(text)
+})
+
+it('formats a day, whatever the time zone', () => {
+  expect(formatDate('2026-05-01')).toBe('1 May 2026')
+})
+
+it.each([
+  [860_000, '€860K'],
+  [12_340_000, '€12.3M'],
+])('formats %d euros', (amount, text) => {
+  expect(formatEuros(amount)).toBe(text)
 })

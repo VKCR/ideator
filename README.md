@@ -57,7 +57,7 @@ Ingestion scrapes the enabled sources (YC batches, funding articles, launch post
 | Funding | Stage (bootstrapped, pre-seed, seed, Series A, Series B or later), total raised and date of the latest round |
 | Revenue | Stage (pre-revenue, post-revenue, profitable) |
 
-Funding and revenue stages are marked as unknown until a source mentions them. Each profile links to the pages it was built from.
+Funding and revenue stages are marked as unknown until a source mentions them. Each profile links to the pages it was built from, and says if the company has closed.
 
 Profiles are **living**: when there is new or changed information about a startup, the next ingestion regenerates its profile from everything gathered about it. The profile keeps the date it was last updated.
 

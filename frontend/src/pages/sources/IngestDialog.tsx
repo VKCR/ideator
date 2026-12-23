@@ -29,7 +29,9 @@ export function IngestDialog({ sources }: { sources: string[] }) {
         <DialogHeader>
           <DialogTitle>Launch an ingestion</DialogTitle>
           <DialogDescription>
-            Scrapes {sources.join(', ')} and saves what is new or has changed.
+            Scrapes {sources.join(', ')} then writes the profile of each startup
+            with new or changed information. Models are paid for with your
+            OpenRouter credits.
           </DialogDescription>
         </DialogHeader>
         {launch.isError && (

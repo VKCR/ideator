@@ -5,9 +5,10 @@ import logging
 from sqlalchemy import select, update
 
 from actions import ACTIONS
-from actions.base import ActionError, Outcome, RunContext
+from actions.base import Outcome, RunContext
 from db.models import Run, RunStatus, now
 from db.session import new_session
+from errors import RunError
 
 logger = logging.getLogger(__name__)
 
@@ -66,5 +67,5 @@ def _finish(run: Run, outcome: Outcome) -> None:
 
 def _fail(run: Run, error: Exception) -> None:
     run.status = RunStatus.FAILED
-    run.error = str(error) if isinstance(error, ActionError) else f"{type(error).__name__}: {error}"
+    run.error = str(error) if isinstance(error, RunError) else f"{type(error).__name__}: {error}"
     run.finished_at = now()

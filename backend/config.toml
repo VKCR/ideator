@@ -3,3 +3,36 @@
 [sources.yc]
 # Number of Y Combinator batches to cover, counting back from the current one.
 batches = 4
+
+[models]
+# Names from https://openrouter.ai/models.
+profile = "anthropic/claude-haiku-5.5"
+
+[embeddings]
+# After a change of model, the next ingestion computes every embedding again.
+model = "baai/bge-m3"
+dollars_per_million_tokens = 0.01
+
+[spending_caps]
+# The most a run can spend on models, in US dollars. Calls already under way when a run reaches its
+# cap are allowed to finish.
+ingest = 3.0
+
+[euro_rates]
+# Value of one unit of each currency in euros, to compare amounts raised. An approximation is enough.
+EUR = 1.0
+USD = 0.86
+GBP = 1.15
+CHF = 1.07
+CAD = 0.62
+AUD = 0.56
+SEK = 0.091
+DKK = 0.134
+NOK = 0.085
+PLN = 0.235
+INR = 0.0097
+JPY = 0.0055
+CNY = 0.12
+SGD = 0.66
+ILS = 0.26
+BRL = 0.16

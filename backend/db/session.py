@@ -13,6 +13,10 @@ from sqlalchemy.orm import Session
 from config import BACKEND_DIR, database_path
 
 
+def _lower(value: Any) -> Any:
+    return value.lower() if isinstance(value, str) else value
+
+
 @cache
 def _engine(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -26,6 +30,8 @@ def _engine(path: Path) -> Engine:
         cursor.execute("PRAGMA journal_mode = WAL")
         cursor.execute("PRAGMA foreign_keys = ON")
         cursor.close()
+        # SQLite's own version only knows ASCII, so searching "école" would not find "École".
+        connection.create_function("lower", 1, _lower, deterministic=True)
 
     return engine
 

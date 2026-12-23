@@ -23,6 +23,9 @@ class ScrapedItem:
     content: str
     company: Company
     published_at: datetime | None = None
+    # Whether the company is still in business. If not, the item is saved only if its URL is already
+    # known.
+    active: bool = True
 
 
 class Source(Protocol):

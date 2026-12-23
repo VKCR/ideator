@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Column, DateTime, Enum, ForeignKey, MetaData, Table, Text
+from sqlalchemy import JSON, Column, DateTime, Enum, ForeignKey, MetaData, Table, Text, true
 from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
@@ -29,6 +29,38 @@ class UTCDateTime(TypeDecorator[datetime]):
 
 def now() -> datetime:
     return datetime.now(UTC)
+
+
+class Vertical(StrEnum):
+    """The industries to choose from, so that startups can be filtered by them."""
+
+    AGRICULTURE = "agriculture"
+    AUTOMOTIVE = "automotive"
+    BIOTECH_PHARMA = "biotech_pharma"
+    CLIMATE_ENERGY = "climate_energy"
+    CONSTRUCTION = "construction"
+    CONSUMER = "consumer"
+    CYBERSECURITY = "cybersecurity"
+    DEFENSE_SPACE = "defense_space"
+    DEVELOPER_TOOLS = "developer_tools"
+    EDUCATION = "education"
+    FINANCE = "finance"
+    FOOD_HOSPITALITY = "food_hospitality"
+    GOVERNMENT = "government"
+    HEALTHCARE = "healthcare"
+    HR_RECRUITING = "hr_recruiting"
+    INSURANCE = "insurance"
+    LEGAL = "legal"
+    LOGISTICS = "logistics"
+    MANUFACTURING = "manufacturing"
+    MARKETING_SALES = "marketing_sales"
+    MEDIA_ENTERTAINMENT = "media_entertainment"
+    REAL_ESTATE = "real_estate"
+    RETAIL_ECOMMERCE = "retail_ecommerce"
+    ROBOTICS_HARDWARE = "robotics_hardware"
+    TRAVEL = "travel"
+    CROSS_INDUSTRY = "cross_industry"
+    OTHER = "other"
 
 
 class Market(StrEnum):
@@ -163,6 +195,8 @@ class Startup(Base):
     name: Mapped[str]
     aliases: Mapped[list[str]] = mapped_column(default=list)
     domain: Mapped[str | None] = mapped_column(index=True)
+    # Whether the company is still in business, as far as its sources know.
+    active: Mapped[bool] = mapped_column(default=True, server_default=true())
 
     hq_country: Mapped[str | None]
     markets_served: Mapped[list[str]] = mapped_column(default=list)

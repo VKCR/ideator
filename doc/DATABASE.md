@@ -38,8 +38,9 @@ Items are kept permanently. If a page's content has changed when it is scraped a
 | Column | Description |
 |---|---|
 | `name`, `aliases`, `domain` | Used to match items to the right company |
+| `active` | Whether the company is still in business, according to its sources |
 | Descriptive fields | One column per field in the README, from `hq_country` to `enabler` |
-| `incubator` | Name and batch, such as "YC W26" |
+| `incubator` | Name and batch. Y Combinator batches are always spelled "YC W26", "YC X26" (spring), "YC S26" or "YC F26" |
 | `funding_stage` | Unknown, bootstrapped, pre-seed, seed, Series A, or Series B or later |
 | `total_raised`, `last_funded_at` | Total in euros, and date of the latest known round |
 | `revenue_stage` | Unknown, pre-revenue, post-revenue or profitable |
@@ -47,7 +48,7 @@ Items are kept permanently. If a page's content has changed when it is scraped a
 | `embedding_model` | The model that computed it, since vectors from different models can't be compared |
 | `updated_at` | When the profile last changed, empty until it is first generated |
 
-A profile is regenerated from all its raw items when one of them has a more recent `updated_at`. The existing row is overwritten, so ideas stay linked to it.
+A profile is regenerated from all its raw items when one of them has a more recent `updated_at`, unless the company has closed. Its embedding is then computed again. The existing row is overwritten, so ideas stay linked to it.
 
 ### `ideas`
 

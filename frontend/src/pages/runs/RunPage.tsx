@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
 import type { Run } from '@/api/client'
 import { isActive, useRun } from '@/api/runs'
+import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { ProgressBar } from '@/components/ProgressBar'
 import { QueryState } from '@/components/QueryState'
@@ -22,6 +22,7 @@ export function RunPage() {
 }
 
 function Details({ run }: { run: Run }) {
+  const isDone = run.status === 'succeeded' || run.status === 'skipped'
   const params = Object.entries(run.params)
   return (
     <div className="max-w-2xl space-y-6">
@@ -34,11 +35,13 @@ function Details({ run }: { run: Run }) {
           {run.error}
         </p>
       )}
-      <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+      <Facts>
         <Fact label="Status">
           <RunStatusBadge status={run.status} />
         </Fact>
-        {run.message && <Fact label="Result">{run.message}</Fact>}
+        {run.message && (
+          <Fact label={isDone ? 'Result' : 'Last step'}>{run.message}</Fact>
+        )}
         {params.map(([name, value]) => (
           <Fact key={name} label={name}>
             {typeof value === 'string' ? value : JSON.stringify(value)}
@@ -54,16 +57,7 @@ function Details({ run }: { run: Run }) {
           </Fact>
         )}
         <Fact label="LLM cost">{formatCost(run.llm_cost)}</Fact>
-      </dl>
+      </Facts>
     </div>
-  )
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{children}</dd>
-    </>
   )
 }

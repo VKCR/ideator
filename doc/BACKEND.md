@@ -14,6 +14,7 @@ backend/
 ├── sources/    One file per source
 ├── lenses/     One file per lens
 ├── llm/        Calls to OpenRouter through Pydantic AI
+├── errors      Failures worded for the user
 ├── db/         SQLAlchemy models and Alembic migrations
 └── config      Settings, such as the model used for each task and the spending caps
 ```
@@ -59,7 +60,10 @@ A run interrupted by a crash is marked as failed when the worker restarts. Only 
 1. Scrape the enabled sources, or the given URL.
 2. Save new and changed items.
 3. Match them to startups, creating the ones that don't exist yet. Two items are about the same startup if they give the same domain or, when one of them has no domain, the same name.
-4. Regenerate the profile and embedding of each startup whose items have changed.
+4. Regenerate the profile of each startup whose items have changed, several at a time, and save each one as soon as it is ready.
+5. Compute the embeddings that are missing or come from another model than the configured one.
+
+A profile that fails does not stop the run. It is reported, and tried again by the next ingestion.
 
 ### Mine
 
@@ -79,7 +83,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 
 | Plug-in | Receives | Returns |
 |---|---|---|
-| **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, and the name and website of the company |
+| **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business |
 | **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
 Each lens declares the parameters it accepts and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
@@ -90,4 +94,4 @@ Saving is left to the actions, so that every plug-in's output is stored the same
 
 ## 6. LLM calls
 
-Every LLM call goes through the `llm` module, which selects the model configured for the task, validates the output against a Pydantic model, and adds the cost to the current run. A run that reaches its spending cap is stopped and marked as failed.
+Every LLM call goes through the `llm` module, which selects the model configured for the task, validates the output against a Pydantic model, and adds the cost to the current run. A run that reaches its spending cap is stopped and marked as failed, once the calls under way are finished. So is a run whose costs are not reported, or that meets an error that every call would meet, such as a refused API key. A request that fails or times out is sent again up to twice. OpenRouter gives no cost for these failed requests, so they are not counted.

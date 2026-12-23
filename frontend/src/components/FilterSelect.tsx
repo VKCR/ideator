@@ -12,11 +12,14 @@ const ALL = 'all'
 
 export function FilterSelect<T extends string>({
   label,
+  allLabel = `${label}: all`,
   options,
   value,
   onChange,
 }: {
   label: string
+  /** What to show when nothing is chosen. */
+  allLabel?: string
   options: Record<T, string>
   value: T | undefined
   onChange: (value: T | undefined) => void
@@ -30,7 +33,7 @@ export function FilterSelect<T extends string>({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={ALL}>{label}: all</SelectItem>
+        <SelectItem value={ALL}>{allLabel}</SelectItem>
         {keysOf(options).map((key) => (
           <SelectItem key={key} value={key}>
             {options[key]}

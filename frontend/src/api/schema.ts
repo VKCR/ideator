@@ -76,6 +76,57 @@ export interface paths {
         patch: operations["update_source_sources__name__patch"];
         trace?: never;
     };
+    "/startups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Startups */
+        get: operations["list_startups_startups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/startups/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Filters */
+        get: operations["list_filters_startups_filters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/startups/{startup_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Startup */
+        get: operations["get_startup_startups__startup_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -85,6 +136,11 @@ export interface components {
          * @enum {string}
          */
         Action: "ingest" | "mine" | "assess";
+        /**
+         * FundingStage
+         * @enum {string}
+         */
+        FundingStage: "unknown" | "bootstrapped" | "pre_seed" | "seed" | "series_a" | "series_b_or_later";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -100,6 +156,22 @@ export interface components {
             /** @default {} */
             params: components["schemas"]["Params"];
         };
+        /** ItemOut */
+        ItemOut: {
+            /** Id */
+            id: number;
+            /** Source */
+            source: string;
+            /** Url */
+            url: string;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** Page[RunOut] */
         Page_RunOut_: {
             /** Items */
@@ -107,8 +179,20 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[StartupSummary] */
+        Page_StartupSummary_: {
+            /** Items */
+            items: components["schemas"]["StartupSummary"][];
+            /** Total */
+            total: number;
+        };
         /** Params */
         Params: Record<string, never>;
+        /**
+         * RevenueStage
+         * @enum {string}
+         */
+        RevenueStage: "unknown" | "pre_revenue" | "post_revenue" | "profitable";
         /** RunOut */
         RunOut: {
             /** Id */
@@ -162,6 +246,99 @@ export interface components {
             /** Enabled */
             enabled: boolean;
         };
+        /** StartupDetail */
+        StartupDetail: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Domain */
+            domain: string | null;
+            /** Active */
+            active: boolean;
+            /** One Liner */
+            one_liner: string | null;
+            vertical: components["schemas"]["Vertical"] | null;
+            /** Hq Country */
+            hq_country: string | null;
+            /** Incubator */
+            incubator: string | null;
+            funding_stage: components["schemas"]["FundingStage"];
+            /** Total Raised */
+            total_raised: number | null;
+            /** Last Funded At */
+            last_funded_at: string | null;
+            revenue_stage: components["schemas"]["RevenueStage"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Aliases */
+            aliases: string[];
+            /** Markets Served */
+            markets_served: string[];
+            /** Founded Year */
+            founded_year: number | null;
+            /** Problem */
+            problem: string | null;
+            /** Customer */
+            customer: string | null;
+            /** Business Model */
+            business_model: string | null;
+            /** Pricing */
+            pricing: string | null;
+            /** Distribution */
+            distribution: string | null;
+            /** Enabler */
+            enabler: string | null;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+        };
+        /**
+         * StartupFilters
+         * @description The values found in the profiles, for the filters that have no fixed list.
+         */
+        StartupFilters: {
+            /** Countries */
+            countries: string[];
+            /** Incubators */
+            incubators: string[];
+        };
+        /**
+         * StartupSort
+         * @enum {string}
+         */
+        StartupSort: "updated" | "name" | "funded" | "raised";
+        /** StartupSummary */
+        StartupSummary: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Domain */
+            domain: string | null;
+            /** Active */
+            active: boolean;
+            /** One Liner */
+            one_liner: string | null;
+            vertical: components["schemas"]["Vertical"] | null;
+            /** Hq Country */
+            hq_country: string | null;
+            /** Incubator */
+            incubator: string | null;
+            funding_stage: components["schemas"]["FundingStage"];
+            /** Total Raised */
+            total_raised: number | null;
+            /** Last Funded At */
+            last_funded_at: string | null;
+            revenue_stage: components["schemas"]["RevenueStage"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -175,6 +352,12 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * Vertical
+         * @description The industries to choose from, so that startups can be filtered by them.
+         * @enum {string}
+         */
+        Vertical: "agriculture" | "automotive" | "biotech_pharma" | "climate_energy" | "construction" | "consumer" | "cybersecurity" | "defense_space" | "developer_tools" | "education" | "finance" | "food_hospitality" | "government" | "healthcare" | "hr_recruiting" | "insurance" | "legal" | "logistics" | "manufacturing" | "marketing_sales" | "media_entertainment" | "real_estate" | "retail_ecommerce" | "robotics_hardware" | "travel" | "cross_industry" | "other";
     };
     responses: never;
     parameters: never;
@@ -341,6 +524,103 @@ export interface operations {
                 };
             };
             /** @description Unknown source */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_startups_startups_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                vertical?: components["schemas"]["Vertical"] | null;
+                country?: string | null;
+                incubator?: string | null;
+                funding_stage?: components["schemas"]["FundingStage"] | null;
+                revenue_stage?: components["schemas"]["RevenueStage"] | null;
+                sort?: components["schemas"]["StartupSort"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_StartupSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_filters_startups_filters_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartupFilters"];
+                };
+            };
+        };
+    };
+    get_startup_startups__startup_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                startup_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartupDetail"];
+                };
+            };
+            /** @description Unknown startup */
             404: {
                 headers: {
                     [name: string]: unknown;

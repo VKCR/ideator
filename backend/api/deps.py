@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, Query
+from fastapi import Depends, Path, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,12 @@ def _session() -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(_session)]
 
 
+# The largest integer that SQLite can store.
+_MAX_INTEGER = 2**63 - 1
+
+IdPath = Annotated[int, Path(ge=1, le=_MAX_INTEGER)]
+
+
 class Page[T](BaseModel):
     """One page of a list, with the size of the whole list."""
 
@@ -27,7 +33,7 @@ class Page[T](BaseModel):
 
 class Paging(BaseModel):
     limit: int = Query(50, ge=1, le=200)
-    offset: int = Query(0, ge=0)
+    offset: int = Query(0, ge=0, le=_MAX_INTEGER)
 
 
 PagingDep = Annotated[Paging, Depends()]

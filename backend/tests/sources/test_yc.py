@@ -52,9 +52,9 @@ def test_fetch(fixtures: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     with make_client(fixtures, ["fall-2026", "summer-2026"]) as client:
         items = list(YCombinator().fetch(client))
 
-    # The only company of the summer batch is inactive.
     names = [item.company.name for item in items]
-    assert names == ["Tire Swing", "Wingman Law", "Libra Robotics"]
+    assert names == ["Tire Swing", "Wingman Law", "Libra Robotics", "Klaus AI"]
+    assert [item.active for item in items] == [True, True, True, False]
     first, second = items[0], items[1]
     assert first.url == "https://www.ycombinator.com/companies/tire-swing"
     assert first.company.website == "https://gettireswing.com"
@@ -64,6 +64,7 @@ def test_fetch(fixtures: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert content["batch"] == "Fall 2026"
     assert "affordable housing" in content["long_description"].lower()
     assert not {"team_size", "isHiring", "small_logo_thumb_url", "url"} & set(content)
+    assert not {"regions", "stage"} & set(content)
 
 
 def test_a_new_format_is_an_error(fixtures: Path) -> None:
