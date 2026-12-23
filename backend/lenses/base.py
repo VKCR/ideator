@@ -62,6 +62,24 @@ def dump_params(params: BaseModel) -> dict[str, Any]:
     return params.model_dump(mode="json", exclude_none=True)
 
 
+def find_failed_runs(context: RunContext, lens: str, params: BaseModel) -> set[int]:
+    """The runs that failed with the same parameters since the last one that succeeded."""
+    runs = context.session.scalars(
+        select(Run)
+        .where(Run.action == Action.MINE, Run.status.in_((RunStatus.FAILED, RunStatus.SUCCEEDED)))
+        .order_by(Run.id.desc())
+    )
+    wanted = dump_params(params)
+    failed: set[int] = set()
+    for run in runs:
+        if run.params["lens"] != lens or run.params["params"] != wanted:
+            continue
+        if run.status == RunStatus.SUCCEEDED:
+            break
+        failed.add(run.id)
+    return failed
+
+
 def nothing_changed(
     context: RunContext, lens: str, params: BaseModel, startups: Iterable[Startup]
 ) -> bool:

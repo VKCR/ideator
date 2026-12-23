@@ -12,7 +12,7 @@ backend/
 ├── worker/     Takes queued runs and executes them
 ├── actions/    Ingest, Mine and Assess
 ├── sources/    One file per source
-├── lenses/     One file per lens
+├── lenses/     One file per lens, and what they share in common.py
 ├── llm/        Calls to OpenRouter through Pydantic AI
 ├── errors      Failures worded for the user
 ├── db/         SQLAlchemy models and Alembic migrations
@@ -81,10 +81,16 @@ A page already scraped by a source is left to that source, and the run is skippe
 
 The geographic arbitrage lens works in two steps:
 
-1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared, those with the most traction first. A pre-seed round does not count as traction, since some directories give one to nearly every company. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
+1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared: the closest to the theme by embedding or, without a theme, those with the most traction. A pre-seed round does not count as traction, since some directories give one to nearly every company. Between startups with the same traction, those with the most complete profile come first. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
 2. Write one idea for each startup chosen.
 
 Startups that already inspired an idea for this market are left out until their profile changes. A forced run includes them, and gives the model the earlier ideas so that it proposes something different.
+
+The vertical swap lens works in the same two steps, with these differences:
+
+- The model chooses pairs of a startup and a new customer, even when the user has chosen the startups. One startup can give several ideas.
+- Startups already in the target market are included, since the customer changes. The market can also be the world.
+- A startup is left out only if it already inspired an idea for the same market and the same requested customer. When a failed run is launched again, its startups can still be used, and only the missing ideas are asked for.
 
 ### Assess
 
