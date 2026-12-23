@@ -71,7 +71,7 @@ A configuration file holds the model used for each task and the spending caps.
 | LLM | Pydantic AI through OpenRouter |
 | Web search | OpenRouter's built-in web search |
 | Clustering | NumPy, scikit-learn |
-| Tooling | uv, ruff and pytest for Python; pnpm, Oxlint and Vitest for the frontend |
+| Tooling | uv, ruff, Pyright and pytest for Python; pnpm, Prettier, Oxlint and Vitest for the frontend |
 
 ---
 

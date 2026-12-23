@@ -20,7 +20,8 @@ Backend, from `backend/`:
 - Install: `uv sync`
 - Run all tests: `uv run pytest`
 - Run one test: `uv run pytest tests/test_file.py::test_name`
-- Lint and format: `uv run ruff check --fix` and `uv run ruff format`
+- Lint and format: `uv run ruff check --fix` and `uv run ruff format`, or `uv run ruff check` and `uv run ruff format --check` to only check
+- Check types: `uv run pyright --warnings`
 
 Frontend, from `frontend/`:
 
@@ -28,9 +29,12 @@ Frontend, from `frontend/`:
 - Run: `pnpm dev`, on http://localhost:5173
 - Run all tests: `pnpm test`
 - Run one test: `pnpm test src/file.test.ts -t "test name"`
-- Lint and check types: `pnpm lint` and `pnpm typecheck`
+- Lint and format: `pnpm lint` and `pnpm format`, or `pnpm format:check` to only check
+- Check types: `pnpm typecheck`
 - Build: `pnpm build`
 - Add a shadcn/ui component: `pnpm dlx shadcn@latest add <name>`
+
+Hooks in `.claude/hooks/` format, lint and type-check each edited file, and run every check and test when Claude tries to finish. If something fails, fix it only if your own changes caused it or the user asked you to. Otherwise change nothing and tell the user what fails: the hook then lets you finish. In a new worktree, run both install commands first.
 
 Not available yet: starting the API and worker, creating a migration and regenerating the API client. Add each command here once it exists.
 
@@ -50,7 +54,7 @@ The main session works directly on `main`. A sub-agent that writes code works in
 
 Every change goes through these steps in order:
 
-1. **Check.** The author runs the tests and linters for the side changed. For interface changes, they also check the result in the browser, including the console.
+1. **Check.** The author runs the tests, linters and type checks for the side changed. For interface changes, they also check the result in the browser, including the console.
 2. **Review loop.** The author and the `reviewer` sub-agent go back and forth until the bugs are ironed out, as described below.
 3. **Final review.** The user always reviews the change themselves. Show them the change, the main problems the loop fixed, and anything left open. Wait for their explicit approval.
 4. **Land.** Commit to `main`, or merge the branch into it, then push.

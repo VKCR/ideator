@@ -8,8 +8,8 @@ This document describes how Ideator is tested. For the code being tested, see [B
 
 | Layer | Tool | What is tested |
 |---|---|---|
-| Backend | pytest | API, worker, actions, sources and lenses |
-| Frontend | TypeScript, linter, Vitest | Types, and logic such as filters stored in the URL |
+| Backend | Pyright, ruff, pytest | Types, and the API, worker, actions, sources and lenses |
+| Frontend | TypeScript, Oxlint, Prettier, Vitest | Types, and logic such as filters stored in the URL |
 | Full app | Browser | Each change to the interface, checked by hand |
 
 The automated tests are free, repeatable and work offline: they never call a real website or model.
