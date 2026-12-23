@@ -21,19 +21,11 @@ from lenses.common import (
     find_earlier_ideas,
     find_pool,
     list_startups,
+    refuse_present,
     shortlist,
     write_ideas,
 )
 from llm import CallError
-
-EU_COUNTRIES = frozenset(
-    "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split()
-)
-# A startup that is based in or serves one of these places is already in the market.
-PLACES = {
-    Market.FRANCE: frozenset({"FR", "EU", "WORLD"}),
-    Market.EU: EU_COUNTRIES | {"EU", "WORLD"},
-}
 
 SELECT_INSTRUCTIONS = """
 You help an entrepreneur find startups that work abroad and whose model could be brought to a target
@@ -109,15 +101,15 @@ class GeographicArbitrage:
 
     async def run(self, context: RunContext, params: Params, force: bool) -> Mined | Skipped:
         market = params.target_market
-
-        def refuse(startup: Startup) -> str | None:
-            if PLACES[market] & {startup.hq_country, *startup.markets_served}:
-                return f"already in {MARKET_NAMES[market]}"
-            return None
-
         earlier = find_earlier_ideas(context, self.name, market)
         pool = find_pool(
-            context, self.name, params, force, ids=params.startups, used=earlier, refuse=refuse
+            context,
+            self.name,
+            params,
+            force,
+            ids=params.startups,
+            used=earlier,
+            refuse=lambda startup: refuse_present(startup, market),
         )
         if isinstance(pool, Skipped):
             return pool

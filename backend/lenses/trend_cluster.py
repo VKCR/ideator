@@ -23,7 +23,7 @@ from lenses.common import (
     StartupIds,
     Text,
     describe,
-    embed_theme,
+    embed_texts,
     find_earlier_ideas,
     find_pool,
     get_direction,
@@ -250,8 +250,10 @@ def _find_ideas(group: Group, earlier: dict[int, list[Idea]]) -> set[int]:
 async def _choose(
     context: RunContext, params: Params, count: int, groups: list[Group]
 ) -> list[tuple[Trend, list[Startup]]]:
-    if params.theme and (theme := await embed_theme(context, params.theme)) is not None:
-        groups = sorted(groups, key=lambda group: _closeness(group, theme), reverse=True)
+    if params.theme:
+        [theme] = await embed_texts(context, [params.theme])
+        if theme is not None:
+            groups = sorted(groups, key=lambda group: _closeness(group, theme), reverse=True)
     listed: list[Startup] = []
     # The number of the group of each startup listed.
     origins: list[int] = []

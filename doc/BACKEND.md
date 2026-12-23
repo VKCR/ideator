@@ -14,6 +14,7 @@ backend/
 ├── sources/    One file per source
 ├── lenses/     One file per lens, and what they share in common.py
 ├── llm/        Calls to OpenRouter through Pydantic AI
+├── citations   Citing the pages that a web research found
 ├── errors      Failures worded for the user
 ├── db/         SQLAlchemy models and Alembic migrations
 └── config      Settings, such as the model used for each task and the spending caps
@@ -100,6 +101,15 @@ The trend cluster lens works in three steps:
 
 When the user has chosen the startups, they form a single trend and the first two steps are left out. A group is used once at least 3 of its startups have inspired an idea together, until one of these changes or most of the group is new or has changed. If a startup has no usable embedding, the run fails and asks for an ingestion, which computes it. When a failed run is launched again, only the missing ideas are asked for.
 
+The enabler swap lens works in four steps:
+
+1. Give a model the target market, the date and the theme, and let it search the web for what recently became possible or necessary there: laws, public data, subsidies. It is told the enablers of the earlier ideas, to look for others.
+2. From its notes and the numbered pages found, list the enablers. As in an assessment, each one must cite its pages by their number, and an unknown number is refused.
+3. For each enabler, take the 60 startups absent from the market whose embedding is the closest, and ask a model for the best pairs of an enabler and a startup. Each enabler is used once.
+4. Write one idea for each pair, from the pages cited and the startup's profile. The idea keeps the title and address of these pages.
+
+When a failed run is launched again, only the missing ideas are asked for, from a new research.
+
 ### Assess
 
 1. **Research.** Give the idea and target market to a model that searches the web, through OpenRouter's Exa search. It returns notes, and code collects the address, title and an excerpt of every page the searches found.
@@ -117,7 +127,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 | Plug-in | Receives | Returns |
 |---|---|---|
 | **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business. An article comes with its links instead of the company |
-| **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
+| **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it and any web pages it relies on, or "skipped" |
 
 Each lens declares the parameters it accepts as a Pydantic model, which the API publishes as a JSON Schema, and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
 

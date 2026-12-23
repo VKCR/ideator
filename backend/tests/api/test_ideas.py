@@ -47,6 +47,14 @@ def test_detail(client: TestClient) -> None:
     assert client.get("/ideas/99").status_code == 404
 
 
+def test_the_sources_of_an_idea(client: TestClient, session: Session) -> None:
+    assert client.get("/ideas/1").json()["sources"] == []
+    page = {"number": 1, "title": "The law", "url": "https://gov.example/law"}
+    session.get_one(Idea, 1).sources = [page]
+    session.commit()
+    assert client.get("/ideas/1").json()["sources"] == [page]
+
+
 def test_a_startup_lists_the_ideas_it_inspired(client: TestClient) -> None:
     ideas = client.get("/startups/1").json()["ideas"]
     assert [idea["title"] for idea in ideas] == ["Billing for plumbers", "Émargement for notaries"]
@@ -58,6 +66,7 @@ def test_lenses(client: TestClient) -> None:
         "geographic_arbitrage",
         "vertical_swap",
         "trend_cluster",
+        "enabler_swap",
     ]
     lens = lenses[0]
     assert lens["parameters"]["properties"]["target_market"]["enum"] == ["france", "eu"]

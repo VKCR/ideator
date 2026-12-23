@@ -142,6 +142,7 @@ class Base(DeclarativeBase):
         datetime: UTCDateTime,
         list[str]: JSON,
         dict[str, Any]: JSON,
+        list[dict[str, Any]]: JSON,
         **{
             enum: _enum(enum)
             for enum in (
@@ -241,6 +242,8 @@ class Idea(Base):
     business_model: Mapped[str]
     distribution: Mapped[str]
     enabler: Mapped[str]
+    # The web pages that the idea relies on, if its lens searched the web.
+    sources: Mapped[list[dict[str, Any]]] = mapped_column(default=list, server_default="[]")
 
     run: Mapped["Run"] = relationship()
     inspirations: Mapped[list[Startup]] = relationship(

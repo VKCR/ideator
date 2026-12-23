@@ -6,6 +6,7 @@ import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { QueryState } from '@/components/QueryState'
 import { RelatedList } from '@/components/RelatedList'
+import { Sources } from '@/components/Sources'
 import { VerdictBadge } from '@/components/VerdictBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -60,6 +61,7 @@ function Details({ idea }: { idea: Idea }) {
             </Link>
           </Fact>
         </Facts>
+        {idea.sources.length > 0 && <Sources pages={idea.sources} />}
       </div>
       <aside className="w-72 shrink-0 space-y-6">
         <RelatedList

@@ -406,6 +406,8 @@ export interface components {
             distribution: string;
             /** Enabler */
             enabler: string;
+            /** Sources */
+            sources: components["schemas"]["CitedPage"][];
             /** Assessments */
             assessments: components["schemas"]["IdeaAssessment"][];
         };

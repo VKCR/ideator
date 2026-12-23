@@ -27,7 +27,7 @@ model = "baai/bge-m3"
 dollars_per_million_tokens = 0.01
 
 [web_search]
-# For each assessment. A search costs about $0.007, plus what the model pays to read the results.
+# For each assessment and each enabler swap run. A search costs about $0.007, plus what the model pays to read the results.
 max_searches = 12
 results_per_search = 5
 characters_per_result = 2000

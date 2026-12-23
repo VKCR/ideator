@@ -3,23 +3,12 @@
 from collections.abc import Iterator
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
+from citations import Citations, CitedPage, RequiredCitations
 from db.models import Competition, Confidence, Verdict
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
-
-
-def _unique(numbers: list[int]) -> list[int]:
-    return list(dict.fromkeys(numbers))
-
-
-Citations = Annotated[
-    list[int],
-    AfterValidator(_unique),
-    Field(description="Numbers of the pages that support it"),
-]
-RequiredCitations = Annotated[Citations, Field(min_length=1)]
 
 
 class Finding(BaseModel):
@@ -84,12 +73,6 @@ class Report(BaseModel):
         )
         for part in parts:
             yield from part.pages
-
-
-class CitedPage(BaseModel):
-    number: int
-    title: str
-    url: str
 
 
 class StoredReport(Report):

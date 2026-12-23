@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
-import type { Assessment, CitedPage, Report } from '@/api/client'
+import type { Assessment, CitedPage } from '@/api/client'
 import { useAssessment } from '@/api/assessments'
 import { ExternalLink } from '@/components/ExternalLink'
 import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { QueryState } from '@/components/QueryState'
+import { Section } from '@/components/Section'
+import { Sources } from '@/components/Sources'
 import { VerdictBadge } from '@/components/VerdictBadge'
 import { Badge } from '@/components/ui/badge'
 import { formatDateTime } from '@/lib/format'
@@ -106,30 +107,6 @@ function Details({ assessment }: { assessment: Assessment }) {
   )
 }
 
-function Section({
-  title,
-  badge,
-  children,
-}: {
-  title: string
-  badge?: string
-  children: ReactNode
-}) {
-  return (
-    <section className="space-y-3">
-      <h2 className="flex items-baseline gap-2 text-base font-semibold">
-        {title}
-        {badge && (
-          <span className="text-sm font-normal text-muted-foreground">
-            {badge}
-          </span>
-        )}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
 function Statements({
   items,
   pages,
@@ -179,27 +156,5 @@ function Citations({
         )
       })}
     </span>
-  )
-}
-
-function Sources({ pages }: { pages: Report['sources'] }) {
-  return (
-    <Section title="Sources">
-      <ul className="space-y-1.5">
-        {pages.map((page) => (
-          <li key={page.number} className="flex gap-2">
-            <span className="w-8 shrink-0 text-right text-muted-foreground tabular-nums">
-              {page.number}
-            </span>
-            <span className="min-w-0">
-              <ExternalLink url={page.url}>{page.title}</ExternalLink>
-              <span className="block truncate text-muted-foreground">
-                {page.url}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Section>
   )
 }

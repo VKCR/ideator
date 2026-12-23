@@ -6,7 +6,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from actions.base import Outcome, RunContext
-from actions.report import CitedPage, Report, StoredReport
+from actions.report import Report, StoredReport
+from citations import cite, describe_pages, find_unknown, number_pages
 from config import get_config
 from db.models import Assessment, Competition, Idea, Market
 from errors import RunError
@@ -94,7 +95,7 @@ async def _assess(context: RunContext, subject: str) -> StoredReport:
         if not research.pages:
             raise RunError("The research found no page to base a report on")
         context.report(0.6, f"Writing the report from {len(research.pages)} pages")
-        pages = dict(enumerate(research.pages, 1))
+        pages = number_pages(research.pages)
         report = await context.llm.generate(
             config.models.assess,
             Report,
@@ -104,21 +105,13 @@ async def _assess(context: RunContext, subject: str) -> StoredReport:
         )
     except CallError as error:
         raise RunError(f"Could not assess the idea: {error}") from error
-    cited = sorted(set(report.citations()))
-    return StoredReport(
-        **dict(report),
-        sources=[
-            CitedPage(number=number, title=pages[number].title, url=pages[number].url)
-            for number in cited
-        ],
-    )
+    return StoredReport(**dict(report), sources=cite(report.citations(), pages))
 
 
 def _find_problem(report: Report, pages: dict[int, FoundPage]) -> str | None:
     """What is wrong with the report, for the model to correct it."""
-    unknown = sorted(set(report.citations()) - set(pages))
-    if unknown:
-        return f"There is no page {', '.join(map(str, unknown))}. Cite pages 1 to {len(pages)} only"
+    if problem := find_unknown(report.citations(), pages):
+        return problem
     if report.competition.rating != Competition.NONE and not report.competition.companies:
         return "List the companies that justify the competition rating"
     return None
@@ -146,8 +139,4 @@ def _describe(idea: Idea, market: Market) -> str:
 
 
 def _describe_research(subject: str, notes: str, pages: dict[int, FoundPage]) -> str:
-    listed = "\n\n".join(
-        f'<page number="{number}" url="{page.url}">\n{page.title}\n{page.excerpt}\n</page>'
-        for number, page in pages.items()
-    )
-    return f"{subject}\n\n<notes>\n{notes}\n</notes>\n\n{listed}"
+    return f"{subject}\n\n<notes>\n{notes}\n</notes>\n\n{describe_pages(pages)}"

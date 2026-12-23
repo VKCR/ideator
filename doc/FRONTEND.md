@@ -28,7 +28,7 @@ Routes are handled by React Router.
 | `/startups` | Startup cards, with search and filters | Mine |
 | `/startups/:id` | Full profile, the pages it was built from and the ideas it inspired | – |
 | `/ideas` | Ideas, with search and filters | Assess |
-| `/ideas/:id` | Pitch, breakdown, inspirations and assessments | Assess |
+| `/ideas/:id` | Pitch, breakdown, sources, inspirations and assessments | Assess |
 | `/assessments` | Assessments, with search and filters | – |
 | `/assessments/:id` | Full report | – |
 | `/runs` | Current and past runs | – |

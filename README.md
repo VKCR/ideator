@@ -81,6 +81,7 @@ Every idea has these fields:
 - **What changed:** what is different from the inspirations (geography, vertical, model, etc.)
 - **Target market:** the market it is aimed at
 - **Breakdown:** the same fields as a profile (problem, customer, model, distribution, enabler)
+- **Sources:** the web pages that prove its enabler, for the enabler swap lens
 
 Lens runs are **idempotent**: running a lens again with the same parameters on unchanged profiles does not produce duplicate ideas. A run can be forced to get new ideas from the same profiles.
 
@@ -133,7 +134,7 @@ Startups, ideas and assessments link to one another, so you can move from an ide
 
 ## 6. Getting started
 
-Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage, vertical swap and trend cluster lenses, and assessments. The other sources and lenses described above are still to come.
+Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage, vertical swap, trend cluster and enabler swap lenses, and assessments. The other sources and lenses described above are still to come.
 
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 26, [pnpm](https://pnpm.io/) and an [OpenRouter](https://openrouter.ai/) API key.
 
@@ -147,4 +148,4 @@ You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 
    - the dashboard: `pnpm dev` in `frontend/`
 6. Open http://localhost:5173 and launch an ingestion from **Sources**.
 
-The first ingestion covers about 2,400 startups, takes about 20 minutes and costs about $2. A lens run costs about $0.20 for five ideas, and an assessment about $0.25. The models used, the most a run can spend and how far back each source goes are set in `backend/config.toml`.
+The first ingestion covers about 2,400 startups, takes about 20 minutes and costs about $2. A lens run costs about $0.20 for five ideas, or $0.50 for enabler swap, which searches the web, and an assessment about $0.25. The models used, the most a run can spend and how far back each source goes are set in `backend/config.toml`.

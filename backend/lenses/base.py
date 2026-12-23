@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from actions.base import RunContext
+from citations import CitedPage
 from db.models import Action, Market, Run, RunStatus, Startup
 
 
@@ -23,6 +24,8 @@ class NewIdea:
     distribution: str
     enabler: str
     inspirations: tuple[int, ...]
+    # The web pages it relies on.
+    sources: tuple[CitedPage, ...] = ()
 
 
 @dataclass
