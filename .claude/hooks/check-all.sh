@@ -1,7 +1,8 @@
 #!/bin/bash
 # Stop and SubagentStop hook: checks the whole project and runs all the tests
-# when Claude tries to finish. This also covers files changed by shell commands,
-# which the hook on edits does not see.
+# when Claude tries to finish, unless they already passed on the same code. This
+# also covers files changed by shell commands, which the hook on edits does not
+# see.
 # Exit code 2 refuses the stop and sends the output back to Claude.
 
 input=$(cat)
@@ -19,6 +20,22 @@ if [ "$event" = "SubagentStop" ]; then
   common_dir=$(cd "$root" && cd "$(git rev-parse --git-common-dir)" && pwd -P)
   [ "$git_dir" = "$common_dir" ] && exit 0
 fi
+
+# Identifies the current state of the code: last commit, changes and new files.
+code_state() {
+  cd "$root" || return
+  {
+    git rev-parse HEAD
+    git diff HEAD --binary
+    git ls-files --others --exclude-standard -z | xargs -0 shasum
+  } </dev/null 2>/dev/null | shasum
+}
+state=$(code_state)
+
+# Nothing to check if the code is the same as when every check last passed. Each
+# worktree has its own git directory, so its own record.
+passed=$(git -C "$root" rev-parse --absolute-git-dir 2>/dev/null)/ideator-checks-passed
+[ "$(cat "$passed" 2>/dev/null)" = "$state" ] && exit 0
 
 failed=0
 output=""
@@ -53,19 +70,10 @@ refusal="${TMPDIR:-/tmp}/ideator-refused-stop-${session:-unknown}"
 
 if [ "$failed" -eq 0 ]; then
   rm -f "$refusal"
+  # The state from before the checks: a file changed meanwhile was not checked.
+  echo "$state" 2>/dev/null >"$passed"
   exit 0
 fi
-
-# Identifies the current state of the code: last commit, changes and new files.
-code_state() {
-  cd "$root" || return
-  {
-    git rev-parse HEAD
-    git diff HEAD --binary
-    git ls-files --others --exclude-standard -z | xargs -0 shasum
-  } </dev/null 2>/dev/null | shasum
-}
-state=$(code_state)
 
 # Claude was already refused and has changed nothing since: it chose to report
 # the failure instead of fixing it. Let it finish, and warn the user.
