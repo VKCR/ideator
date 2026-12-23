@@ -1,0 +1,134 @@
+[
+  {
+    "id": 30290,
+    "name": "Tire Swing",
+    "slug": "tire-swing",
+    "former_names": [],
+    "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/954a6e03dc3be9737df64c792b63e036b1c580cf.png",
+    "website": "https://gettireswing.com",
+    "all_locations": "New York City, NY, USA",
+    "long_description": "Tire Swing (YC F26) is an AI-powered leasing and eligibility platform for Multifamily rentals, starting with Affordable Housing. Tire Swing enables increased revenues through faster move-ins and decreased labor costs, which are especially high in Affordable Housing.\r\n\r\nWe signed five customers in the last 3 months growing from zero to 100k ARR. Two of these are among the largest affordable housing developers in the country, and we are actively rolling out to their combined 35k units. Upon fully ramping to all our customers, we would be at $1M ARR.\r\n\r\nTire Swing is co-founded by two college friends who were both Princeton CS engineers. Lucas drove $100M+ GTV through optimizing the home page of Instacart, Paul led cybersecurity investigations into attacks perpetrated by Russian and Chinese state actors.",
+    "one_liner": "AI Property Management starting with Affordable Housing",
+    "team_size": 2,
+    "industry": "B2B",
+    "subindustry": "B2B",
+    "launched_at": 1740473580,
+    "tags": [
+      "GovTech",
+      "Real Estate",
+      "Housing",
+      "Compliance",
+      "Legal"
+    ],
+    "tags_highlighted": [],
+    "top_company": false,
+    "isHiring": false,
+    "nonprofit": false,
+    "batch": "Fall 2026",
+    "status": "Active",
+    "industries": [
+      "B2B"
+    ],
+    "regions": [
+      "United States of America",
+      "America / Canada"
+    ],
+    "stage": "Early",
+    "partners": "Grey",
+    "app_video_public": false,
+    "demo_day_video_public": false,
+    "app_answers": null,
+    "question_answers": false,
+    "url": "https://www.ycombinator.com/companies/tire-swing",
+    "api": "https://yc-oss.github.io/api/batches/fall-2026/tire-swing.json"
+  },
+  {
+    "id": 31198,
+    "name": "Wingman Law",
+    "slug": "wingman-law",
+    "former_names": [
+      "Haven Law",
+      "Helios Law"
+    ],
+    "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/2127606306fa68c80f746873e01b87bbfb011128.png",
+    "website": "https://www.wingmanlaw.com",
+    "all_locations": "San Francisco, CA, USA",
+    "long_description": "Wingman Law is an AI-native personal injury law firm. Attorneys lead a team of AI agents to recover compensation for people injured in accidents. We are solving the human bottle neck in personal injury. \r\n\r\n",
+    "one_liner": "AI-native personal injury law firm",
+    "team_size": 2,
+    "industry": "B2B",
+    "subindustry": "B2B -> Legal",
+    "launched_at": 1793035947,
+    "tags": [
+      "Generative AI",
+      "Legal",
+      "LegalTech"
+    ],
+    "tags_highlighted": [],
+    "top_company": false,
+    "isHiring": true,
+    "nonprofit": false,
+    "batch": "Fall 2026",
+    "status": "Active",
+    "industries": [
+      "B2B",
+      "Legal"
+    ],
+    "regions": [
+      "United States of America",
+      "America / Canada"
+    ],
+    "stage": "Early",
+    "partners": "Gustaf",
+    "app_video_public": false,
+    "demo_day_video_public": false,
+    "app_answers": null,
+    "question_answers": false,
+    "url": "https://www.ycombinator.com/companies/wingman-law",
+    "api": "https://yc-oss.github.io/api/batches/fall-2026/wingman-law.json"
+  },
+  {
+    "id": 31226,
+    "name": "Libra Robotics",
+    "slug": "libra-robotics",
+    "former_names": [],
+    "small_logo_thumb_url": "https://bookface-images.s3.amazonaws.com/small_logos/e588f98ac537da3d55ea3c2b43b0bd505524c7f8.png",
+    "website": "https://www.librabots.com/",
+    "all_locations": "San Francisco, CA, USA",
+    "long_description": "Libra Robotics is building the deployment engine for robots, turning customer requirements into deployable robotic solutions - from hardware configuration to executable software. Its proprietary platform enables new robotic tasks to be deployed in days instead of months. Libra’s vision is to become the Palantir for robotics, providing the software foundation for deploying and operating intelligent robots at scale.",
+    "one_liner": "Robot Deployment Engine",
+    "team_size": 2,
+    "industry": "Industrials",
+    "subindustry": "Industrials -> Manufacturing and Robotics",
+    "launched_at": 1783647531,
+    "tags": [
+      "Hard Tech",
+      "Robotics",
+      "Construction",
+      "Energy",
+      "AI"
+    ],
+    "tags_highlighted": [],
+    "top_company": false,
+    "isHiring": false,
+    "nonprofit": false,
+    "batch": "Fall 2026",
+    "status": "Active",
+    "industries": [
+      "Industrials",
+      "Manufacturing and Robotics"
+    ],
+    "regions": [
+      "United States of America",
+      "America / Canada"
+    ],
+    "stage": "Early",
+    "partners": "Tyler",
+    "app_video_public": false,
+    "demo_day_video_public": false,
+    "app_answers": null,
+    "question_answers": false,
+    "url": "https://www.ycombinator.com/companies/libra-robotics",
+    "api": "https://yc-oss.github.io/api/batches/fall-2026/libra-robotics.json"
+  }
+]

@@ -44,7 +44,8 @@ Items are kept permanently. If a page's content has changed when it is scraped a
 | `total_raised`, `last_funded_at` | Total in euros, and date of the latest known round |
 | `revenue_stage` | Unknown, pre-revenue, post-revenue or profitable |
 | `embedding` | Vector computed from the profile, stored as a binary blob |
-| `updated_at` | When the profile last changed |
+| `embedding_model` | The model that computed it, since vectors from different models can't be compared |
+| `updated_at` | When the profile last changed, empty until it is first generated |
 
 A profile is regenerated from all its raw items when one of them has a more recent `updated_at`. The existing row is overwritten, so ideas stay linked to it.
 
@@ -75,7 +76,8 @@ A profile is regenerated from all its raw items when one of them has a more rece
 | `action` | Ingest, mine or assess |
 | `params` | JSON: the options chosen at launch, such as the URL, the lens and its parameters, the idea or the force option |
 | `status` | Queued, running, succeeded, failed or skipped |
-| `progress`, `error`, `llm_cost` | Updated by the worker |
+| `progress`, `message` | How far the run is, from 0 to 1, and what it is doing or, once finished, what it did |
+| `error`, `llm_cost` | Why it failed, and its cost in US dollars |
 | `created_at`, `started_at`, `finished_at` | Timestamps |
 
 The worker takes the oldest queued run, so this table is also the queue.
@@ -85,7 +87,7 @@ The worker takes the oldest queued run, so this table is also the queue.
 | Column | Description |
 |---|---|
 | `name` | The source's name in the registry |
-| `enabled` | Whether it is switched on |
+| `enabled` | Whether it is switched on. A source without a row is on |
 
 ---
 
@@ -93,4 +95,5 @@ The worker takes the oldest queued run, so this table is also the queue.
 
 - **Columns or JSON:** data used to filter, sort or join gets its own column. Data that is only displayed is stored as JSON.
 - **Access:** tables are defined as SQLAlchemy models, and schema changes go through Alembic migrations.
-- **Concurrency:** SQLite runs in WAL mode, so the API can read while the worker writes.
+- **Dates:** datetimes are stored in UTC.
+- **Concurrency:** SQLite runs in WAL mode, so the API can read while the worker writes. Only one process can write at a time, so nothing calls a website or a model with unsaved changes.

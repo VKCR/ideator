@@ -15,7 +15,7 @@ backend/
 ├── lenses/     One file per lens
 ├── llm/        Calls to OpenRouter through Pydantic AI
 ├── db/         SQLAlchemy models and Alembic migrations
-└── config      Model used for each task, spending caps
+└── config      Settings, such as the model used for each task and the spending caps
 ```
 
 The API and the worker are two processes that share this code.
@@ -34,7 +34,9 @@ The API and the worker are two processes that share this code.
 | `POST /runs` | Launch an action with its parameters |
 | `GET /runs`, `/runs/{id}` | Browse runs, or follow the progress of one |
 
-Lists accept search, filter and sort parameters.
+Lists accept search, filter and sort parameters, and return one page at a time with the total number of results.
+
+Launching a run is refused while an identical one is queued or running.
 
 ---
 
@@ -46,7 +48,7 @@ The worker executes one run at a time, oldest first:
 2. Call the matching action, which reports its progress and LLM cost along the way.
 3. Mark the run as succeeded, skipped, or failed with its error.
 
-A run interrupted by a crash is marked as failed when the worker restarts.
+A run interrupted by a crash is marked as failed when the worker restarts. Only one worker can run on a database.
 
 ---
 
@@ -56,7 +58,7 @@ A run interrupted by a crash is marked as failed when the worker restarts.
 
 1. Scrape the enabled sources, or the given URL.
 2. Save new and changed items.
-3. Match them to startups, creating the ones that don't exist yet.
+3. Match them to startups, creating the ones that don't exist yet. Two items are about the same startup if they give the same domain or, when one of them has no domain, the same name.
 4. Regenerate the profile and embedding of each startup whose items have changed.
 
 ### Mine
@@ -77,7 +79,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 
 | Plug-in | Receives | Returns |
 |---|---|---|
-| **Source** | Nothing | Scraped items, each with its URL, content and publication date |
+| **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, and the name and website of the company |
 | **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
 Each lens declares the parameters it accepts and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.

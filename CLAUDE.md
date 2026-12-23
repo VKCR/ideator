@@ -22,6 +22,12 @@ Backend, from `backend/`:
 - Run one test: `uv run pytest tests/test_file.py::test_name`
 - Lint and format: `uv run ruff check --fix` and `uv run ruff format`, or `uv run ruff check` and `uv run ruff format --check` to only check
 - Check types: `uv run pyright --warnings`
+- Create or update the database: `uv run alembic upgrade head`
+- Run the API: `uv run uvicorn api.main:app --reload`, on http://localhost:8000
+- Run the worker: `uv run python -m worker`. Restart it after changing the code
+- Create a migration: edit `db/models.py`, then `uv run alembic revision --autogenerate -m "what changes"` and check the result
+
+These commands use the development database, `backend/data/dev.db`. The user's real one is `backend/data/ideator.db`, selected with `IDEATOR_DB=data/ideator.db`.
 
 Frontend, from `frontend/`:
 
@@ -32,11 +38,12 @@ Frontend, from `frontend/`:
 - Lint and format: `pnpm lint` and `pnpm format`, or `pnpm format:check` to only check
 - Check types: `pnpm typecheck`
 - Build: `pnpm build`
+- Regenerate the API client: `pnpm generate`
 - Add a shadcn/ui component: `pnpm dlx shadcn@latest add <name>`
 
 Hooks in `.claude/hooks/` format, lint and type-check each edited file, and run every check and test when Claude tries to finish. If something fails, fix it only if your own changes caused it or the user asked you to. Otherwise change nothing and tell the user what fails: the hook then lets you finish. In a new worktree, run both install commands first.
 
-Not available yet: starting the API and worker, creating a migration and regenerating the API client. Add each command here once it exists.
+Not built yet: startup profiles and embeddings, pasted URLs, Mine, Assess, and the pages that show them. Update this list as they are added.
 
 ## Rules
 

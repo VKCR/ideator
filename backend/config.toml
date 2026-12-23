@@ -1,0 +1,5 @@
+# Settings that shape what Ideator does. Restart the API and the worker after a change.
+
+[sources.yc]
+# Number of Y Combinator batches to cover, counting back from the current one.
+batches = 4

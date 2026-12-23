@@ -56,7 +56,7 @@ Each source and each lens is a self-contained module that follows a common inter
 
 ### Configuration
 
-A configuration file holds the model used for each task and the spending caps.
+A configuration file holds the settings, such as the model used for each task, the spending caps and what each source covers.
 
 ---
 

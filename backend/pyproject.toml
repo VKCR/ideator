@@ -3,7 +3,14 @@ name = "ideator"
 version = "0.1.0"
 description = "Brainstorm startup ideas by learning from startups that already work elsewhere"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.4",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.58.0",
+]
 
 [tool.uv]
 package = false

@@ -1,0 +1,44 @@
+import createClient from 'openapi-fetch'
+import type { components, paths } from './schema'
+
+export type Schemas = components['schemas']
+export type Run = Schemas['RunOut']
+export type RunStatus = Schemas['RunStatus']
+export type Action = Schemas['Action']
+export type Source = Schemas['SourceOut']
+
+export const client = createClient<paths>({ baseUrl: '/api' })
+
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** Returns the data of a response, or throws the reason the API gave for refusing the request. */
+export async function unwrap<T>(
+  request: Promise<{ data?: T; error?: unknown; response: Response }>,
+): Promise<T> {
+  const { data, error, response } = await request
+  if (!response.ok || data === undefined) {
+    throw new ApiError(
+      response.status,
+      reasonOf(error) ?? `The API answered ${response.status}`,
+    )
+  }
+  return data
+}
+
+function reasonOf(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('detail' in error))
+    return undefined
+  const { detail } = error
+  if (typeof detail === 'string') return detail
+  // Validation errors come as a list.
+  if (Array.isArray(detail))
+    return detail.map((item: { msg: string }) => item.msg).join('. ')
+  return undefined
+}

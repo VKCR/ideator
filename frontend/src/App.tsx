@@ -1,3 +1,33 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { createBrowserRouter, Navigate } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { queryClient } from '@/api/queryClient'
+import { Layout } from '@/components/Layout'
+import { Page } from '@/components/Page'
+import { RunPage } from '@/pages/runs/RunPage'
+import { RunsPage } from '@/pages/runs/RunsPage'
+import { SourcesPage } from '@/pages/sources/SourcesPage'
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <Navigate to="/sources" replace /> },
+      { path: '/sources', element: <SourcesPage /> },
+      { path: '/runs', element: <RunsPage /> },
+      { path: '/runs/:id', element: <RunPage /> },
+      {
+        path: '*',
+        element: <Page title="Page not found">There is nothing here.</Page>,
+      },
+    ],
+  },
+])
+
 export default function App() {
-  return <h1 className="p-6 text-xl font-semibold">Ideator</h1>
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
 }

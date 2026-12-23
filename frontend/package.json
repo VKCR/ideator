@@ -11,18 +11,24 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "generate": "mkdir -p node_modules/.tmp && uv run --quiet --directory ../backend python -m api.openapi > node_modules/.tmp/openapi.json && pnpm --package=typescript@5.9.3 --package=openapi-typescript@7.13.0 dlx openapi-typescript node_modules/.tmp/openapi.json -o src/api/schema.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.92.0",
+    "next-themes": "^0.4.6",
+    "openapi-fetch": "^0.17.0",
     "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-router": "^8.5.4",
     "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
     "tailwindcss": "^4.3.5",
     "tw-animate-css": "^1.5.0"
   },

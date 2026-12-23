@@ -11,6 +11,7 @@ frontend/src/
 ├── pages/        One folder per dashboard section
 ├── components/   Shared elements: tables, filters, cards, status badges
 ├── api/          Generated TypeScript client and data-fetching hooks
+├── lib/          Logic shared by the pages, such as filters stored in the URL
 └── main          App shell, navigation and routes
 ```
 
