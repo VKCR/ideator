@@ -48,7 +48,7 @@ Routes are handled by React Router.
 
 Each action has a launch form, which opens from the pages listed above.
 
-The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option. The startups ticked in the list are passed to the lens.
+The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option. The startups ticked in the list are passed to the lens. A lens can mark a parameter as hidden when startups are ticked, as geographic arbitrage does for the number of ideas.
 
 Once a run is launched, the app polls the API until it finishes, then refreshes the data it affects. If a lens run is skipped, the app says so and offers to force it. An indicator in the navigation shows the current run and its progress on every page.
 

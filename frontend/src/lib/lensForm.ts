@@ -4,6 +4,8 @@ interface BaseField {
   name: string
   label: string
   description?: string
+  /** Whether it only makes sense when the user has not chosen startups. */
+  hiddenWithStartups?: boolean
 }
 
 export type LensField = BaseField &
@@ -28,6 +30,7 @@ interface Property {
   maximum?: number
   maxLength?: number
   maxItems?: number
+  hidden_with_startups?: boolean
   anyOf?: Property[]
 }
 
@@ -46,6 +49,7 @@ function readField(name: string, declared: Property): LensField {
     name,
     label: property.title ?? name,
     description: property.description,
+    hiddenWithStartups: property.hidden_with_startups,
   }
   const initial = property.default == null ? '' : String(property.default)
 
@@ -65,6 +69,14 @@ function readField(name: string, declared: Property): LensField {
     return { ...base, kind: 'number', min, max, initial }
   }
   return { ...base, kind: 'text', maxLength: property.maxLength, initial }
+}
+
+/** The fields to show, and whose values to send. */
+export function visibleFields(
+  fields: LensField[],
+  hasStartups: boolean,
+): LensField[] {
+  return fields.filter((field) => !(hasStartups && field.hiddenWithStartups))
 }
 
 export function initialValues(fields: LensField[]): LensValues {

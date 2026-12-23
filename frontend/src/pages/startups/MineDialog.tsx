@@ -20,6 +20,7 @@ import {
   initialValues,
   readFields,
   toParams,
+  visibleFields,
   type LensField,
 } from '@/lib/lensForm'
 
@@ -96,7 +97,7 @@ function LensForm({
   startups: ChosenStartup[]
   onLaunched: () => void
 }) {
-  const fields = readFields(lens.parameters)
+  const fields = visibleFields(readFields(lens.parameters), startups.length > 0)
   const [values, setValues] = useState(() => initialValues(fields))
   const [force, setForce] = useState(false)
   const launch = useLaunchRun()

@@ -90,7 +90,9 @@ class Params(BaseModel):
         ge=1,
         le=MAX_COUNT,
         title="Number of ideas",
-        description=f"By default, {DEFAULT_COUNT}, or one for each startup chosen.",
+        description=f"By default, {DEFAULT_COUNT}.",
+        # Startups chosen by the user give at most one idea each.
+        json_schema_extra={"hidden_with_startups": True},
     )
 
     @property

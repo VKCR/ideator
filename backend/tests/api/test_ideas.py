@@ -57,6 +57,7 @@ def test_lenses(client: TestClient) -> None:
     assert lens["name"] == "geographic_arbitrage"
     assert lens["parameters"]["properties"]["target_market"]["enum"] == ["france", "eu"]
     assert lens["parameters"]["properties"]["startups"]["format"] == "startups"
+    assert lens["parameters"]["properties"]["count"]["hidden_with_startups"] is True
 
 
 def test_launching_a_lens(client: TestClient) -> None:
