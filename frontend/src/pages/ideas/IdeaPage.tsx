@@ -77,15 +77,30 @@ function Details({ idea }: { idea: Idea }) {
             ),
           }))}
         />
-        <RelatedList
-          title="Inspired by"
-          items={idea.inspirations.map((startup) => ({
-            id: startup.id,
-            to: `/startups/${startup.id}`,
-            label: startup.name,
-            detail: startup.one_liner,
-          }))}
-        />
+        <div className="space-y-3">
+          <RelatedList
+            title="Inspired by"
+            items={idea.inspirations.map((startup) => ({
+              id: startup.id,
+              to: `/startups/${startup.id}`,
+              label: startup.name,
+              detail: startup.one_liner,
+            }))}
+          />
+          <Button asChild variant="outline" size="sm">
+            <Link
+              to="/startups"
+              state={{
+                selected: idea.inspirations.map(({ id, name }) => ({
+                  id,
+                  name,
+                })),
+              }}
+            >
+              Select all
+            </Link>
+          </Button>
+        </div>
       </aside>
     </div>
   )

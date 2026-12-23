@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import type { StartupSummary } from '@/api/client'
 import { useStartupFilters, useStartups } from '@/api/startups'
 import { FilterSelect } from '@/components/FilterSelect'
@@ -50,7 +50,9 @@ export function StartupsPage() {
   })
   const { data: options } = useStartupFilters()
   // Kept while browsing, so that startups can be selected from several searches.
-  const [selected, setSelected] = useState<ChosenStartup[]>([])
+  // An idea's page can link here with its startups selected.
+  const linked = useLocation().state as { selected: ChosenStartup[] } | null
+  const [selected, setSelected] = useState(linked?.selected ?? [])
   const toggle = ({ id, name }: ChosenStartup) =>
     setSelected((current) =>
       current.some((startup) => startup.id === id)
