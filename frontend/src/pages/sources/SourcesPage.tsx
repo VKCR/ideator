@@ -17,12 +17,14 @@ import { IngestDialog } from './IngestDialog'
 export function SourcesPage() {
   const query = useSources()
   const switchSource = useSwitchSource()
-  const enabled = (query.data ?? []).filter((source) => source.enabled)
+  const enabled = query.data?.filter((source) => source.enabled)
 
   return (
     <Page
       title="Sources"
-      actions={<IngestDialog sources={enabled.map((source) => source.label)} />}
+      actions={
+        <IngestDialog sources={enabled?.map((source) => source.label)} />
+      }
     >
       <QueryState query={query}>
         {(sources) => (

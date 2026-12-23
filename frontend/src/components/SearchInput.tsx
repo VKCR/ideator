@@ -14,17 +14,25 @@ export function SearchInput({
   onSearch: (value: string) => void
 }) {
   const [text, setText] = useState(value)
+  const [previous, setPrevious] = useState(value)
   const [searched, setSearched] = useState(value)
 
-  // The value also changes when going back or following a link.
-  if (value !== searched) {
-    setSearched(value)
-    if (value !== text.trim()) setText(value)
+  // The value also changes when going back or following a link. When it is the result of the last
+  // search, the user may have typed more since then.
+  if (value !== previous) {
+    setPrevious(value)
+    if (value !== searched) {
+      setSearched(value)
+      setText(value)
+    }
   }
 
   useEffect(() => {
     if (text.trim() === value) return
-    const timer = setTimeout(() => onSearch(text.trim()), DELAY)
+    const timer = setTimeout(() => {
+      setSearched(text.trim())
+      onSearch(text.trim())
+    }, DELAY)
     return () => clearTimeout(timer)
   }, [text, value, onSearch])
 

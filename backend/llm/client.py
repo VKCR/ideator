@@ -1,7 +1,9 @@
 """Calls to OpenRouter through Pydantic AI."""
 
+import math
 from collections.abc import Callable, Sequence
 from functools import cached_property
+from typing import Any
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
@@ -77,9 +79,12 @@ class LLM:
         # Pydantic AI does not pass on the cost that OpenRouter reports for embeddings.
         tokens = result.usage.input_tokens
         self.add_cost(tokens * config.dollars_per_million_tokens / 1e6 if tokens else None)
-        if len(result.embeddings) != len(texts):
+        vectors = list(result.embeddings)
+        if len(vectors) != len(texts):
             raise CallError(f"{config.model} did not return one embedding for each text")
-        return list(result.embeddings)
+        if not all(map(_is_vector, vectors)) or len(set(map(len, vectors))) > 1:
+            raise CallError(f"{config.model} returned an invalid embedding")
+        return vectors
 
     def check_cap(self) -> None:
         if self.spent >= self.cap:
@@ -90,6 +95,14 @@ class LLM:
             raise RunError("OpenRouter did not report a cost, so the spending cap can't be applied")
         self.spent += dollars
         self._on_cost(dollars)
+
+
+def _is_vector(vector: Any) -> bool:
+    return (
+        isinstance(vector, Sequence)
+        and len(vector) > 0
+        and all(isinstance(number, int | float) and math.isfinite(number) for number in vector)
+    )
 
 
 class _MeteredModel(WrapperModel):

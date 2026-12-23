@@ -45,7 +45,7 @@ Hooks in `.claude/hooks/` format, lint and type-check each edited file, and run 
 
 Model calls need `OPENROUTER_API_KEY` in `backend/.env`. To check an ingestion on a few startups, start the worker with `IDEATOR_MAX_PROFILES=5`: the others wait for the next ingestion.
 
-Not built yet: pasted URLs, Mine, Assess, and the pages that show them. Update this list as they are added.
+Not built yet: Mine, Assess, and the pages that show them. Update this list as they are added.
 
 ## Rules
 

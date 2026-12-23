@@ -35,7 +35,7 @@ class IngestRequest(BaseModel):
 
 @router.post("", status_code=201, responses={409: {"description": "Already queued or running"}})
 def launch_run(request: IngestRequest, session: SessionDep) -> RunOut:
-    params = request.params.model_dump(mode="json")
+    params = request.params.model_dump(mode="json", exclude_none=True)
     # Hold the write lock, so that two identical requests can't both find nothing.
     session.execute(text("BEGIN IMMEDIATE"))
     unfinished = session.scalars(

@@ -48,7 +48,7 @@ Items are kept permanently. If a page's content has changed when it is scraped a
 | `embedding_model` | The model that computed it, since vectors from different models can't be compared |
 | `updated_at` | When the profile last changed, empty until it is first generated |
 
-A profile is regenerated from all its raw items when one of them has a more recent `updated_at`, unless the company has closed. Its embedding is then computed again. The existing row is overwritten, so ideas stay linked to it.
+A profile is regenerated from all its raw items when one of them has a more recent `updated_at`. If the company has closed, this only happens when a page about it is pasted. Its embedding is then computed again. The existing row is overwritten, so ideas stay linked to it.
 
 ### `ideas`
 

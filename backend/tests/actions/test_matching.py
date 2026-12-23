@@ -10,6 +10,9 @@ from sources.base import Company
     [
         ("https://www.Acme.com/about?x=1", "acme.com"),
         ("acme.com", "acme.com"),
+        ("https://www.Müller.de", "xn--mller-kva.de"),
+        ("https://xn--mller-kva.de", "xn--mller-kva.de"),
+        (f"https://{'a' * 64}.com", None),
         ("https://acme.github.io", "acme.github.io"),
         ("https://github.com/acme", None),
         ("https://www.linkedin.com/company/acme", None),

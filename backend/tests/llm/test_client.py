@@ -1,10 +1,11 @@
 import asyncio
+from dataclasses import replace
 
 import httpx2
 import pydantic_ai.models
 import pytest
 from pydantic import BaseModel, Field
-from pydantic_ai.embeddings import TestEmbeddingModel
+from pydantic_ai.embeddings import EmbeddingResult, TestEmbeddingModel
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
 import config
@@ -103,6 +104,17 @@ def test_embeddings_without_a_usable_answer(model: LLM, openrouter, body: dict |
     openrouter(200, body)
     with pytest.raises(CallError):
         asyncio.run(model.embed(["text"]))
+
+
+@pytest.mark.parametrize("vector", [None, [], ["a", "b"], [0.5, float("nan")], [0.5]])
+def test_invalid_embeddings(model: LLM, monkeypatch, models: FakeModels, vector: object) -> None:
+    async def embed(texts: list[str], **_: object) -> EmbeddingResult:
+        result = await TestEmbeddingModel().embed(texts, input_type="document")
+        return replace(result, embeddings=[vector, [0.5, 0.5]])
+
+    monkeypatch.setattr(models.embedding, "embed", embed)
+    with pytest.raises(CallError, match="invalid embedding|unusable"):
+        asyncio.run(model.embed(["one", "two"]))
 
 
 def test_the_cost_reported_by_openrouter_is_used(

@@ -14,6 +14,10 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    // West of UTC, where a date shown in the wrong time zone is a day early.
+    env: { TZ: 'America/New_York' },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

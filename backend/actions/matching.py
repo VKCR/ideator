@@ -60,6 +60,11 @@ def domain_of(website: str | None) -> str | None:
     except ValueError:
         return None
     host = (host or "").rstrip(".").removeprefix("www.")
+    try:
+        # Accented domains can be written in two ways, such as müller.de and xn--mller-kva.de.
+        host = host.encode("idna").decode()
+    except UnicodeError:
+        return None
     if "." not in host or host in SHARED_HOSTS:
         return None
     if any(host == platform or host.endswith(f".{platform}") for platform in PLATFORMS):

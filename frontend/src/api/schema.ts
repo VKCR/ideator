@@ -187,7 +187,10 @@ export interface components {
             total: number;
         };
         /** Params */
-        Params: Record<string, never>;
+        Params: {
+            /** Url */
+            url?: string | null;
+        };
         /**
          * RevenueStage
          * @enum {string}

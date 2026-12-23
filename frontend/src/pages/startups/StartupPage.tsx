@@ -87,8 +87,10 @@ function Pages({ items }: { items: Startup['items'] }) {
         {items.map((item) => (
           <li key={item.id}>
             <ExternalLink url={item.url}>
-              {sources?.find((source) => source.name === item.source)?.label ??
-                item.source}
+              {item.source === 'manual'
+                ? 'Pasted page'
+                : (sources?.find((source) => source.name === item.source)
+                    ?.label ?? item.source)}
             </ExternalLink>
             <div className="text-muted-foreground">
               {item.published_at

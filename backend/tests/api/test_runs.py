@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from db.models import Action, Run, RunStatus
 
 INGEST = {"action": "ingest"}
+PRIVATE = {"action": "ingest", "params": {"url": "https://user:secret@acme.com"}}
 
 
 def test_launch_and_get(client: TestClient) -> None:
@@ -27,6 +28,14 @@ def test_identical_run_is_refused_until_the_first_one_ends(
     assert client.post("/runs", json=INGEST).status_code == 201
 
 
+def test_a_page_and_the_sources_are_different_runs(client: TestClient) -> None:
+    assert client.post("/runs", json=INGEST).status_code == 201
+    page = INGEST | {"params": {"url": "https://acme.com"}}
+    response = client.post("/runs", json=page)
+    assert (response.status_code, response.json()["params"]) == (201, {"url": "https://acme.com/"})
+    assert client.post("/runs", json=page).status_code == 409
+
+
 def test_simultaneous_identical_requests_launch_one_run(client: TestClient) -> None:
     with ThreadPoolExecutor(8) as pool:
         codes = list(pool.map(lambda _: client.post("/runs", json=INGEST).status_code, range(8)))
@@ -34,7 +43,7 @@ def test_simultaneous_identical_requests_launch_one_run(client: TestClient) -> N
 
 
 @pytest.mark.parametrize(
-    "body", [{"action": "unknown"}, {"action": "ingest", "params": {"x": 1}}, {}]
+    "body", [{"action": "unknown"}, {"action": "ingest", "params": {"x": 1}}, {}, PRIVATE]
 )
 def test_invalid_requests(client: TestClient, body: dict) -> None:
     assert client.post("/runs", json=body).status_code == 422

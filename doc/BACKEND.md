@@ -28,6 +28,7 @@ The API and the worker are two processes that share this code.
 | Endpoint | Purpose |
 |---|---|
 | `GET /startups`, `/startups/{id}` | Browse startups, or get one with its scraped items and the ideas it inspired |
+| `GET /startups/filters` | List the countries and incubators to filter startups by |
 | `GET /ideas`, `/ideas/{id}` | Browse ideas, or get one with its inspirations and assessments |
 | `GET /assessments`, `/assessments/{id}` | Browse assessments, or get a full report |
 | `GET /sources`, `PATCH /sources/{name}` | List sources, and switch them on or off |
@@ -57,13 +58,21 @@ A run interrupted by a crash is marked as failed when the worker restarts. Only 
 
 ### Ingest
 
-1. Scrape the enabled sources, or the given URL.
+1. Scrape the enabled sources.
 2. Save new and changed items.
 3. Match them to startups, creating the ones that don't exist yet. Two items are about the same startup if they give the same domain or, when one of them has no domain, the same name.
 4. Regenerate the profile of each startup whose items have changed, several at a time, and save each one as soon as it is ready.
 5. Compute the embeddings that are missing or come from another model than the configured one.
 
 A profile that fails does not stop the run. It is reported, and tried again by the next ingestion.
+
+Given a URL, the run covers that page only:
+
+1. Fetch the page and extract its text. Only public web addresses are opened, including after a redirect.
+2. Ask a model which company the page is about. Its website is kept only if the page's address, text or links confirm it.
+3. Save the page, match it to a startup by the rule above, and write that startup's profile and embedding.
+
+A page already scraped by a source is left to that source, and the run is skipped.
 
 ### Mine
 

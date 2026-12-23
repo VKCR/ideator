@@ -1,21 +1,25 @@
-"""Ingest: scrape the sources, match what they return to startups and write their profiles."""
+"""Ingest: scrape the sources, match what they return to startups and write their profiles.
+
+Given the address of a page, only that page is ingested."""
 
 import asyncio
 import logging
 from dataclasses import dataclass
-from typing import Any
+from typing import Annotated, Any
 
 import httpx
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, HttpUrl, ValidationError
 from sqlalchemy import select
 
 from actions.base import Outcome, RunContext
 from actions.matching import Matcher
+from actions.pasted import ingest_page
 from actions.profiles import compute_embeddings, write_profiles
 from db.models import RawItem, SourceSetting, now
 from errors import RunError
 from sources import SOURCES
 from sources.base import ScrapedItem, Source, new_client
+from sources.webpage import clean_address
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +28,17 @@ SCRAPED = 0.05
 PROFILES_WRITTEN = 0.95
 
 
+def _clean(url: HttpUrl) -> HttpUrl:
+    if url.username or url.password:
+        raise ValueError("The address must not contain a password")
+    return HttpUrl(clean_address(str(url)))
+
+
 class Params(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+    # The page to ingest instead of the sources.
+    url: Annotated[HttpUrl, AfterValidator(_clean)] | None = None
 
 
 @dataclass
@@ -39,7 +52,9 @@ class _Counts:
 
 
 def run(context: RunContext, params: dict[str, Any]) -> Outcome:
-    Params.model_validate(params)
+    url = Params.model_validate(params).url
+    if url:
+        return ingest_page(context, str(url))
     switched_off = set(
         context.session.scalars(select(SourceSetting.name).where(~SourceSetting.enabled))
     )
@@ -75,7 +90,7 @@ def run(context: RunContext, params: dict[str, Any]) -> Outcome:
 
 
 async def _write(context: RunContext) -> list[str]:
-    results = [await write_profiles(context, SCRAPED, PROFILES_WRITTEN)]
+    results = [str(await write_profiles(context, SCRAPED, PROFILES_WRITTEN))]
     context.report(PROFILES_WRITTEN, "Computing embeddings")
     if problem := await compute_embeddings(context):
         results.append(problem)
@@ -119,7 +134,10 @@ def _save(
             session.add(item)
             saved[scraped.url] = item
             counts.new += 1
-        elif item.content != scraped.content:
+            continue
+        # A page pasted before the source covered it now belongs to the source.
+        item.source = source.name
+        if item.content != scraped.content:
             item.content = scraped.content
             item.published_at = scraped.published_at
             item.updated_at = now()

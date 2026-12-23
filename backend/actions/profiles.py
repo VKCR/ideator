@@ -2,6 +2,7 @@
 
 import logging
 import re
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Annotated
 
@@ -82,19 +83,19 @@ def _check_market(code: str) -> str:
     return code
 
 
-def _drop_placeholder(text: str | None) -> str | None:
+def drop_placeholder(text: str | None) -> str | None:
     """Models sometimes write that a field is unknown instead of leaving it empty."""
     if text is None or text.strip(" .").lower() in {"", "unknown", "none", "n/a", "not stated"}:
         return None
     return text
 
 
-OptionalText = Annotated[str | None, AfterValidator(_drop_placeholder)]
+OptionalText = Annotated[str | None, AfterValidator(drop_placeholder)]
 
 
 def _normalise_incubator(name: str | None) -> str | None:
     """Spell each Y Combinator batch in a single way, such as YC X26, so that filters group it."""
-    name = _drop_placeholder(name)
+    name = drop_placeholder(name)
     if name and YC.search(name):
         for batch in YC_BATCHES:
             if match := batch.search(name):
@@ -144,16 +145,33 @@ class Profile(BaseModel):
     revenue_stage: RevenueStage
 
 
-async def write_profiles(context: RunContext, start: float, end: float) -> str:
-    """Write the profile of every startup with new or changed items. Returns what was done.
+@dataclass
+class Written:
+    """How many profiles were written, and why the others were not."""
 
-    The progress of the run goes from start to end.
+    count: int = 0
+    failures: list[str] = field(default_factory=list)
+
+    def __str__(self) -> str:
+        summary = f"{self.count} profile{'' if self.count == 1 else 's'} written"
+        if self.failures:
+            summary += f", {len(self.failures)} failed (first one: {self.failures[0][:300]})"
+        return summary
+
+
+async def write_profiles(
+    context: RunContext, start: float, end: float, only: Startup | None = None
+) -> Written:
+    """Write the profile of every startup with new or changed items, or of a single startup.
+
+    Startups that have closed are left out, unless asked for. The run's progress goes from start to
+    end.
     """
     session = context.session
     pending = session.scalars(
         select(Startup)
         .where(
-            Startup.active,
+            Startup.active if only is None else Startup.id == only.id,
             or_(
                 Startup.updated_at.is_(None),
                 Startup.items.any(RawItem.updated_at > Startup.updated_at),
@@ -162,7 +180,7 @@ async def write_profiles(context: RunContext, start: float, end: float) -> str:
         .order_by(Startup.id)
         .limit(max_profiles())
     ).all()
-    failures: list[str] = []
+    written = Written()
     done = 0
 
     async def write(startup: Startup) -> None:
@@ -175,9 +193,10 @@ async def write_profiles(context: RunContext, start: float, end: float) -> str:
         except CallError as error:
             # The startup stays pending, so the next ingestion tries again.
             logger.warning("No profile for %s: %s", name, error)
-            failures.append(f"{name}: {error}")
+            written.failures.append(f"{name}: {error}")
         else:
             _apply(profile, startup)
+            written.count += 1
         done += 1
         context.report(
             start + (end - start) * done / len(pending),
@@ -187,11 +206,7 @@ async def write_profiles(context: RunContext, start: float, end: float) -> str:
     if pending:
         context.report(start, f"Writing profiles: 0 of {len(pending)}")
         await for_each(pending, write)
-    written = len(pending) - len(failures)
-    summary = f"{written} profile{'' if written == 1 else 's'} written"
-    if failures:
-        summary += f", {len(failures)} failed (first one: {failures[0][:300]})"
-    return summary
+    return written
 
 
 async def compute_embeddings(context: RunContext) -> str | None:
@@ -236,10 +251,10 @@ def _describe_items(startup: Startup) -> str:
 
 
 def _apply(profile: Profile, startup: Startup) -> None:
-    for field, value in profile.model_dump(
+    for name, value in profile.model_dump(
         exclude={"total_raised", "total_raised_currency"}
     ).items():
-        setattr(startup, field, value)
+        setattr(startup, name, value)
     startup.total_raised = _to_euros(profile.total_raised, profile.total_raised_currency)
     # The embedding described the previous profile.
     startup.embedding = None

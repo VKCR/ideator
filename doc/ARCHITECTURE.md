@@ -67,7 +67,7 @@ A configuration file holds the settings, such as the model used for each task, t
 | Frontend | Vite, React, TypeScript, React Router, TanStack Query, Tailwind, shadcn/ui |
 | API | Python, FastAPI |
 | Storage | SQLite, with SQLAlchemy for access and Alembic for migrations |
-| Scraping | httpx, feedparser |
+| Scraping | httpx, trafilatura, feedparser |
 | LLM | Pydantic AI through OpenRouter |
 | Web search | OpenRouter's built-in web search |
 | Embeddings and clustering | NumPy, scikit-learn |

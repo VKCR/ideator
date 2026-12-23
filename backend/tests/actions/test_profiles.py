@@ -42,7 +42,7 @@ def add_startup(session: Session, name: str, *contents: str) -> Startup:
 
 
 def write(context: RunContext) -> str:
-    return asyncio.run(write_profiles(context, 0, 1))
+    return str(asyncio.run(write_profiles(context, 0, 1)))
 
 
 def test_a_profile_is_written_from_every_item(
