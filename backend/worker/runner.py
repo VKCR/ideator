@@ -4,8 +4,8 @@ import logging
 
 from sqlalchemy import select, update
 
-from actions import ACTIONS
 from actions.base import Outcome, RunContext
+from actions.registry import ACTIONS
 from db.models import Run, RunStatus, now
 from db.session import new_session
 from errors import RunError

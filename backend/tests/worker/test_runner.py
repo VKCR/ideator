@@ -3,8 +3,8 @@ from typing import Any
 import pytest
 from sqlalchemy.orm import Session
 
-from actions import ACTIONS
 from actions.base import ActionFunction, Outcome, RunContext
+from actions.registry import ACTIONS
 from db.models import Action, Run, RunStatus, SourceSetting
 from errors import RunError
 from worker.runner import execute_next_run, fail_interrupted_runs

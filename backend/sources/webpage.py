@@ -33,6 +33,7 @@ DECLARED_CHARSET = re.compile(
     rb"|^\s*<\?xml[^>]*?\bencoding\s*=\s*[\"']([\w-]+)",
     re.IGNORECASE,
 )
+COMMENT = re.compile(rb"<!--.*?(?:-->|$)", re.DOTALL)
 # From the structured data that search engines read.
 DATE_PUBLISHED = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})')
 
@@ -117,19 +118,20 @@ def _download(client: httpx.Client, url: str) -> tuple[str, str, str | bytes]:
                 if time.monotonic() > deadline:
                     raise RunError(f"{url} takes too long to load")
             url = clean_address(str(response.url))
-            return url, content_type, _decode(bytes(body), response.charset_encoding)
+            return url, content_type, _decode(bytes(body), response.charset_encoding, content_type)
         finally:
             response.close()
     raise RunError(f"Could not open {url}: too many redirects, or too slow ones")
 
 
-def _decode(body: bytes, charset: str | None) -> str | bytes:
+def _decode(body: bytes, charset: str | None, content_type: str) -> str | bytes:
     # A byte order mark at the start of the page wins over what is declared.
     if body.startswith(codecs.BOM_UTF8):
         return body.decode("utf-8-sig", errors="replace")
     if body.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
         return body.decode("utf-16", errors="replace")
-    if not charset and (declared := DECLARED_CHARSET.search(body[:2048])):
+    start = COMMENT.sub(b"", body[:2048])
+    if not charset and "html" in content_type and (declared := DECLARED_CHARSET.search(start)):
         name = (declared[1] or declared[2]).decode()
         # The declaration could not have been read if the page were really in UTF-16.
         charset = "utf-8" if name.lower().startswith("utf-16") else name
@@ -137,8 +139,8 @@ def _decode(body: bytes, charset: str | None) -> str | bytes:
         return body
     try:
         name = codecs.lookup(charset).name
-        # Like browsers, since sites often use the wrong name for the encoding of Windows.
-        name = "cp1252" if name in ("iso8859-1", "ascii") else name
+        # Like browsers, since sites often give the name of a smaller, older encoding.
+        name = {"iso8859-1": "cp1252", "ascii": "cp1252", "gb2312": "gb18030"}.get(name, name)
         return body.decode(name, errors="replace")
     except (LookupError, UnicodeError):
         return body

@@ -2,10 +2,10 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 
-from actions import ingest
+from actions import ingest, mine
 from api.deps import IdPath, Page, PagingDep, SessionDep
 from db.models import Action, Run, RunStatus
 
@@ -33,8 +33,16 @@ class IngestRequest(BaseModel):
     params: ingest.Params = ingest.Params()
 
 
+class MineRequest(BaseModel):
+    action: Literal[Action.MINE]
+    params: mine.Params
+
+
+LaunchRequest = Annotated[IngestRequest | MineRequest, Field(discriminator="action")]
+
+
 @router.post("", status_code=201, responses={409: {"description": "Already queued or running"}})
-def launch_run(request: IngestRequest, session: SessionDep) -> RunOut:
+def launch_run(request: LaunchRequest, session: SessionDep) -> RunOut:
     params = request.params.model_dump(mode="json", exclude_none=True)
     # Hold the write lock, so that two identical requests can't both find nothing.
     session.execute(text("BEGIN IMMEDIATE"))

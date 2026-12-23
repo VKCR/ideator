@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { StartupSummary } from '@/api/client'
 import { useStartupFilters, useStartups } from '@/api/startups'
@@ -8,6 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { QueryState } from '@/components/QueryState'
 import { SearchInput } from '@/components/SearchInput'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -26,6 +27,7 @@ import {
   VERTICALS,
 } from '@/lib/labels'
 import { PAGE_SIZE, readOption, readPage, withFilters } from '@/lib/urlState'
+import { MineDialog, type ChosenStartup } from '@/pages/startups/MineDialog'
 
 export function StartupsPage() {
   const [params, setParams] = useSearchParams()
@@ -47,6 +49,14 @@ export function StartupsPage() {
     offset: (readPage(params) - 1) * PAGE_SIZE,
   })
   const { data: options } = useStartupFilters()
+  // Kept while browsing, so that startups can be selected from several searches.
+  const [selected, setSelected] = useState<ChosenStartup[]>([])
+  const toggle = ({ id, name }: ChosenStartup) =>
+    setSelected((current) =>
+      current.some((startup) => startup.id === id)
+        ? current.filter((startup) => startup.id !== id)
+        : [...current, { id, name }],
+    )
 
   const filterBy = (key: string) => (value: string | undefined) =>
     setParams((current) => withFilters(current, { [key]: value }))
@@ -58,7 +68,19 @@ export function StartupsPage() {
   )
 
   return (
-    <Page title="Startups">
+    <Page
+      title="Startups"
+      actions={
+        <>
+          {selected.length > 0 && (
+            <Button variant="ghost" onClick={() => setSelected([])}>
+              Clear selection
+            </Button>
+          )}
+          <MineDialog startups={selected} onLaunched={() => setSelected([])} />
+        </>
+      }
+    >
       <div className="flex flex-wrap gap-2">
         <SearchInput
           label="Search startups"
@@ -132,7 +154,7 @@ export function StartupsPage() {
             </p>
           ) : (
             <>
-              <Results startups={items} />
+              <Results startups={items} selected={selected} onToggle={toggle} />
               <Pagination total={total} noun="startup" />
             </>
           )
@@ -142,11 +164,20 @@ export function StartupsPage() {
   )
 }
 
-function Results({ startups }: { startups: StartupSummary[] }) {
+function Results({
+  startups,
+  selected,
+  onToggle,
+}: {
+  startups: StartupSummary[]
+  selected: ChosenStartup[]
+  onToggle: (startup: ChosenStartup) => void
+}) {
   return (
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead className="w-8" />
           <TableHead>Startup</TableHead>
           <TableHead>Vertical</TableHead>
           <TableHead>Country</TableHead>
@@ -159,6 +190,15 @@ function Results({ startups }: { startups: StartupSummary[] }) {
       <TableBody>
         {startups.map((startup) => (
           <TableRow key={startup.id}>
+            <TableCell>
+              <input
+                type="checkbox"
+                aria-label={`Select ${startup.name}`}
+                className="block size-4 accent-primary"
+                checked={selected.some(({ id }) => id === startup.id)}
+                onChange={() => onToggle(startup)}
+              />
+            </TableCell>
             <TableCell className="max-w-md whitespace-normal">
               <Link
                 to={`/startups/${startup.id}`}

@@ -12,6 +12,12 @@ export type FundingStage = Schemas['FundingStage']
 export type RevenueStage = Schemas['RevenueStage']
 export type StartupSort = Schemas['StartupSort']
 export type Vertical = Schemas['Vertical']
+export type Lens = Schemas['LensOut']
+export type Idea = Schemas['IdeaDetail']
+export type IdeaSummary = Schemas['IdeaSummary']
+export type IdeaSort = Schemas['IdeaSort']
+export type Market = Schemas['Market']
+export type LaunchRequest = Schemas['IngestRequest'] | Schemas['MineRequest']
 
 export const client = createClient<paths>({ baseUrl: '/api' })
 

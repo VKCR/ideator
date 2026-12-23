@@ -7,6 +7,7 @@ batches = 4
 [models]
 # Names from https://openrouter.ai/models.
 profile = "anthropic/claude-haiku-5.5"
+mine = "anthropic/claude-sonnet-5.6"
 
 [embeddings]
 # After a change of model, the next ingestion computes every embedding again.
@@ -17,6 +18,7 @@ dollars_per_million_tokens = 0.01
 # The most a run can spend on models, in US dollars. Calls already under way when a run reaches its
 # cap are allowed to finish.
 ingest = 3.0
+mine = 2.0
 
 [euro_rates]
 # Value of one unit of each currency in euros, to compare amounts raised. An approximation is enough.

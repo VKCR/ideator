@@ -104,6 +104,7 @@ def test_the_encoding_given_by_the_page_is_used(head: str) -> None:
         '<html><head><script src="a.js" charset="iso-8859-1"></script><meta charset="utf-8">',
         '<html><head><link href="/a.css?encoding=latin1">',
         '<html><head></head><body><form accept-charset="iso-8859-1"></form>',
+        '<html><head><!-- <meta charset="iso-8859-1"> --><meta charset="utf-8">',
         '<html><head><meta charset="utf-16">',
         '<?xml version="1.0" encoding="utf-16"?><html xmlns="http://www.w3.org/1999/xhtml"><head>',
     ],
@@ -124,6 +125,18 @@ def test_a_byte_order_mark_wins(encoding: str, content_type: str) -> None:
         body = sent
     page = fetch("https://acme.com", lambda _: text(body.encode(encoding), content_type))
     assert page.content == sent
+
+
+def test_chinese_pages_are_read_with_the_full_encoding() -> None:
+    body = f"朱镕基 {TEXT}".encode("gb18030")
+    page = fetch("https://acme.com", lambda _: text(body, "text/plain; charset=gb2312"))
+    assert "朱镕基" in page.content
+
+
+def test_a_plain_text_that_quotes_an_encoding() -> None:
+    body = f'<meta charset="iso-8859-1"> Société. {TEXT}'.encode()
+    page = fetch("https://acme.com", lambda _: text(body, "text/plain"))
+    assert "Société" in page.content
 
 
 def test_an_unknown_encoding_is_ignored() -> None:

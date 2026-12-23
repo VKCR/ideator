@@ -127,6 +127,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/lenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lenses */
+        get: operations["list_lenses_lenses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ideas */
+        get: operations["list_ideas_ideas_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ideas/{idea_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Idea */
+        get: operations["get_idea_ideas__idea_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -146,15 +197,81 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** IdeaDetail */
+        IdeaDetail: {
+            /** Id */
+            id: number;
+            /** Lens */
+            lens: string;
+            /** Title */
+            title: string;
+            /** Pitch */
+            pitch: string;
+            target_market: components["schemas"]["Market"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Inspirations */
+            inspirations: components["schemas"]["InspirationOut"][];
+            /** Run Id */
+            run_id: number;
+            /** What Changed */
+            what_changed: string;
+            /** Problem */
+            problem: string;
+            /** Customer */
+            customer: string;
+            /** Business Model */
+            business_model: string;
+            /** Distribution */
+            distribution: string;
+            /** Enabler */
+            enabler: string;
+        };
+        /**
+         * IdeaSort
+         * @enum {string}
+         */
+        IdeaSort: "newest" | "title";
+        /** IdeaSummary */
+        IdeaSummary: {
+            /** Id */
+            id: number;
+            /** Lens */
+            lens: string;
+            /** Title */
+            title: string;
+            /** Pitch */
+            pitch: string;
+            target_market: components["schemas"]["Market"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Inspirations */
+            inspirations: components["schemas"]["InspirationOut"][];
+        };
         /** IngestRequest */
         IngestRequest: {
             /**
-             * Action
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             action: "ingest";
             /** @default {} */
-            params: components["schemas"]["Params"];
+            params: components["schemas"]["actions__ingest__Params"];
+        };
+        /** InspirationOut */
+        InspirationOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** One Liner */
+            one_liner: string | null;
         };
         /** ItemOut */
         ItemOut: {
@@ -172,6 +289,40 @@ export interface components {
              */
             updated_at: string;
         };
+        /** LensOut */
+        LensOut: {
+            /** Name */
+            name: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+            /** Parameters */
+            parameters: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * Market
+         * @enum {string}
+         */
+        Market: "france" | "eu" | "world";
+        /** MineRequest */
+        MineRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "mine";
+            params: components["schemas"]["actions__mine__Params"];
+        };
+        /** Page[IdeaSummary] */
+        Page_IdeaSummary_: {
+            /** Items */
+            items: components["schemas"]["IdeaSummary"][];
+            /** Total */
+            total: number;
+        };
         /** Page[RunOut] */
         Page_RunOut_: {
             /** Items */
@@ -185,11 +336,6 @@ export interface components {
             items: components["schemas"]["StartupSummary"][];
             /** Total */
             total: number;
-        };
-        /** Params */
-        Params: {
-            /** Url */
-            url?: string | null;
         };
         /**
          * RevenueStage
@@ -297,6 +443,8 @@ export interface components {
             enabler: string | null;
             /** Items */
             items: components["schemas"]["ItemOut"][];
+            /** Ideas */
+            ideas: components["schemas"]["IdeaSummary"][];
         };
         /**
          * StartupFilters
@@ -361,6 +509,28 @@ export interface components {
          * @enum {string}
          */
         Vertical: "agriculture" | "automotive" | "biotech_pharma" | "climate_energy" | "construction" | "consumer" | "cybersecurity" | "defense_space" | "developer_tools" | "education" | "finance" | "food_hospitality" | "government" | "healthcare" | "hr_recruiting" | "insurance" | "legal" | "logistics" | "manufacturing" | "marketing_sales" | "media_entertainment" | "real_estate" | "retail_ecommerce" | "robotics_hardware" | "travel" | "cross_industry" | "other";
+        /** Params */
+        actions__ingest__Params: {
+            /** Url */
+            url?: string | null;
+        };
+        /** Params */
+        actions__mine__Params: {
+            /** Lens */
+            lens: string;
+            /**
+             * Params
+             * @default {}
+             */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -413,7 +583,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IngestRequest"];
+                "application/json": components["schemas"]["IngestRequest"] | components["schemas"]["MineRequest"];
             };
         };
         responses: {
@@ -624,6 +794,101 @@ export interface operations {
                 };
             };
             /** @description Unknown startup */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_lenses_lenses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LensOut"][];
+                };
+            };
+        };
+    };
+    list_ideas_ideas_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                lens?: string | null;
+                target_market?: components["schemas"]["Market"] | null;
+                run_id?: number | null;
+                sort?: components["schemas"]["IdeaSort"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_IdeaSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_idea_ideas__idea_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                idea_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaDetail"];
+                };
+            };
+            /** @description Unknown idea */
             404: {
                 headers: {
                     [name: string]: unknown;

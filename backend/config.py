@@ -38,6 +38,7 @@ class SourcesConfig(_Section):
 
 class ModelsConfig(_Section):
     profile: ModelName
+    mine: ModelName
 
 
 class EmbeddingsConfig(_Section):
@@ -47,6 +48,7 @@ class EmbeddingsConfig(_Section):
 
 class SpendingCapsConfig(_Section):
     ingest: PositiveFloat
+    mine: PositiveFloat
 
 
 class Config(_Section):

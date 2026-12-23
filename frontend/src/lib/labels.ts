@@ -1,6 +1,8 @@
 import type {
   Action,
   FundingStage,
+  IdeaSort,
+  Market,
   RevenueStage,
   RunStatus,
   StartupSort,
@@ -42,6 +44,17 @@ export const STARTUP_SORTS: Record<StartupSort, string> = {
   name: 'Name',
   funded: 'Last funded',
   raised: 'Most raised',
+}
+
+export const IDEA_SORTS: Record<IdeaSort, string> = {
+  newest: 'Newest',
+  title: 'Title',
+}
+
+export const MARKETS: Record<Market, string> = {
+  france: 'France',
+  eu: 'European Union',
+  world: 'World',
 }
 
 export const VERTICALS: Record<Vertical, string> = {

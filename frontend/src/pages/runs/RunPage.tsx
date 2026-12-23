@@ -1,13 +1,15 @@
-import { useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { Run } from '@/api/client'
-import { isActive, useRun } from '@/api/runs'
+import { forced, isActive, useLaunchRun, useRun } from '@/api/runs'
 import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { ProgressBar } from '@/components/ProgressBar'
 import { QueryState } from '@/components/QueryState'
 import { RunStatusBadge } from '@/components/RunStatusBadge'
+import { Button } from '@/components/ui/button'
 import { formatCost, formatDateTime, formatDuration } from '@/lib/format'
 import { ACTIONS } from '@/lib/labels'
+import { RunParams } from '@/pages/runs/RunParams'
 
 export function RunPage() {
   const id = Number(useParams().id)
@@ -23,7 +25,6 @@ export function RunPage() {
 
 function Details({ run }: { run: Run }) {
   const isDone = run.status === 'succeeded' || run.status === 'skipped'
-  const params = Object.entries(run.params)
   return (
     <div className="max-w-2xl space-y-6">
       {isActive(run) && <ProgressBar value={run.progress} />}
@@ -42,11 +43,7 @@ function Details({ run }: { run: Run }) {
         {run.message && (
           <Fact label={isDone ? 'Result' : 'Last step'}>{run.message}</Fact>
         )}
-        {params.map(([name, value]) => (
-          <Fact key={name} label={name}>
-            {typeof value === 'string' ? value : JSON.stringify(value)}
-          </Fact>
-        ))}
+        <RunParams run={run} />
         <Fact label="Launched">{formatDateTime(run.created_at)}</Fact>
         {run.started_at && (
           <Fact label="Started">{formatDateTime(run.started_at)}</Fact>
@@ -58,6 +55,42 @@ function Details({ run }: { run: Run }) {
         )}
         <Fact label="LLM cost">{formatCost(run.llm_cost)}</Fact>
       </Facts>
+      <NextStep run={run} />
     </div>
   )
+}
+
+/** Where to go once the run has ended. */
+function NextStep({ run }: { run: Run }) {
+  const launch = useLaunchRun()
+  const navigate = useNavigate()
+  const again = forced(run)
+  if (again)
+    return (
+      <div className="space-y-2">
+        <Button
+          disabled={launch.isPending}
+          onClick={() =>
+            launch.mutate(again, {
+              onSuccess: ({ id }) => navigate(`/runs/${id}`),
+            })
+          }
+        >
+          Run anyway
+        </Button>
+        {launch.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            {launch.error.message}
+          </p>
+        )}
+      </div>
+    )
+  // A run that failed may have saved some ideas first.
+  if (run.action === 'mine' && ['succeeded', 'failed'].includes(run.status))
+    return (
+      <Button asChild variant="outline">
+        <Link to={`/ideas?run=${run.id}`}>See the ideas</Link>
+      </Button>
+    )
+  return null
 }

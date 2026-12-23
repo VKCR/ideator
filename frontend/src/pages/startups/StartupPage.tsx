@@ -6,10 +6,12 @@ import { ExternalLink } from '@/components/ExternalLink'
 import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { QueryState } from '@/components/QueryState'
+import { RelatedList } from '@/components/RelatedList'
 import { Badge } from '@/components/ui/badge'
 import { formatDate, formatDateTime, formatEuros } from '@/lib/format'
 import {
   FUNDING_STAGES,
+  MARKETS,
   placeName,
   REVENUE_STAGES,
   VERTICALS,
@@ -73,7 +75,19 @@ function Profile({ startup }: { startup: Startup }) {
           <Fact label="Updated">{formatDateTime(startup.updated_at)}</Fact>
         </Facts>
       </div>
-      <Pages items={startup.items} />
+      <aside className="w-72 shrink-0 space-y-6">
+        <RelatedList
+          title="Ideas"
+          empty="None yet."
+          items={startup.ideas.map((idea) => ({
+            id: idea.id,
+            to: `/ideas/${idea.id}`,
+            label: idea.title,
+            detail: MARKETS[idea.target_market],
+          }))}
+        />
+        <Pages items={startup.items} />
+      </aside>
     </div>
   )
 }
@@ -81,7 +95,7 @@ function Profile({ startup }: { startup: Startup }) {
 function Pages({ items }: { items: Startup['items'] }) {
   const { data: sources } = useSources()
   return (
-    <aside className="w-72 shrink-0 space-y-3">
+    <section className="space-y-3">
       <h2 className="text-sm font-semibold">Built from</h2>
       <ul className="space-y-2 text-sm">
         {items.map((item) => (
@@ -100,7 +114,7 @@ function Pages({ items }: { items: Startup['items'] }) {
           </li>
         ))}
       </ul>
-    </aside>
+    </section>
   )
 }
 

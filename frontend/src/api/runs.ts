@@ -8,10 +8,13 @@ import {
   client,
   unwrap,
   type Action,
+  type LaunchRequest,
   type Run,
   type RunStatus,
   type Schemas,
 } from './client'
+
+type MineParams = Schemas['MineRequest']['params']
 
 const ACTIVE: RunStatus[] = ['queued', 'running']
 const ACTIVE_KEY = ['runs', 'active']
@@ -81,11 +84,19 @@ export function useActiveRuns() {
   })
 }
 
+/** The request that launches a skipped Mine again, this time whatever has changed. */
+export function forced(run: Run): LaunchRequest | undefined {
+  if (run.action !== 'mine' || run.status !== 'skipped') return undefined
+  const params = run.params as MineParams
+  return params.force
+    ? undefined
+    : { action: 'mine', params: { ...params, force: true } }
+}
+
 export function useLaunchRun() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: Schemas['IngestRequest']) =>
-      unwrap(client.POST('/runs', { body })),
+    mutationFn: (body: LaunchRequest) => unwrap(client.POST('/runs', { body })),
     onSuccess: async (run) => {
       // Show the run at once, and let its end be noticed even if it comes before the next poll.
       await queryClient.cancelQueries({ queryKey: ACTIVE_KEY })

@@ -77,7 +77,14 @@ A page already scraped by a source is left to that source, and the run is skippe
 ### Mine
 
 1. Call the lens with its parameters and the force option.
-2. Save the ideas it returns, linked to the startups that inspired them, or mark the run as skipped.
+2. Save the ideas it returns, linked to the startups that inspired them, or mark the run as skipped. If the lens stops before the end, for example at its spending cap, the ideas it already wrote are still saved. The run is then marked as failed, as it is when an idea could not be written, so that the same run can be launched again.
+
+The geographic arbitrage lens works in two steps:
+
+1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared, those with the most traction first. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
+2. Write one idea for each startup chosen.
+
+Startups that already inspired an idea for this market are left out until their profile changes. A forced run includes them, and gives the model the earlier ideas so that it proposes something different.
 
 ### Assess
 
@@ -95,7 +102,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 | **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business |
 | **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
-Each lens declares the parameters it accepts and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
+Each lens declares the parameters it accepts as a Pydantic model, which the API publishes as a JSON Schema, and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
 
 Saving is left to the actions, so that every plug-in's output is stored the same way.
 

@@ -19,9 +19,10 @@ SessionDep = Annotated[Session, Depends(_session)]
 
 
 # The largest integer that SQLite can store.
-_MAX_INTEGER = 2**63 - 1
+MAX_INTEGER = 2**63 - 1
 
-IdPath = Annotated[int, Path(ge=1, le=_MAX_INTEGER)]
+IdPath = Annotated[int, Path(ge=1, le=MAX_INTEGER)]
+SearchQuery = Annotated[str, Query(max_length=200)]
 
 
 class Page[T](BaseModel):
@@ -33,7 +34,7 @@ class Page[T](BaseModel):
 
 class Paging(BaseModel):
     limit: int = Query(50, ge=1, le=200)
-    offset: int = Query(0, ge=0, le=_MAX_INTEGER)
+    offset: int = Query(0, ge=0, le=MAX_INTEGER)
 
 
 PagingDep = Annotated[Paging, Depends()]

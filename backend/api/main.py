@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from api import runs, sources, startups
+from api import ideas, lenses, runs, sources, startups
 from db.session import check_schema
 
 
@@ -19,3 +19,5 @@ app = FastAPI(title="Ideator", lifespan=_lifespan)
 app.include_router(runs.router)
 app.include_router(sources.router)
 app.include_router(startups.router)
+app.include_router(lenses.router)
+app.include_router(ideas.router)

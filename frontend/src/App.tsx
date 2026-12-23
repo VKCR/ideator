@@ -4,6 +4,8 @@ import { RouterProvider } from 'react-router/dom'
 import { queryClient } from '@/api/queryClient'
 import { Layout } from '@/components/Layout'
 import { Page } from '@/components/Page'
+import { IdeaPage } from '@/pages/ideas/IdeaPage'
+import { IdeasPage } from '@/pages/ideas/IdeasPage'
 import { RunPage } from '@/pages/runs/RunPage'
 import { RunsPage } from '@/pages/runs/RunsPage'
 import { SourcesPage } from '@/pages/sources/SourcesPage'
@@ -18,6 +20,8 @@ const router = createBrowserRouter([
       { path: '/sources', element: <SourcesPage /> },
       { path: '/startups', element: <StartupsPage /> },
       { path: '/startups/:id', element: <StartupPage /> },
+      { path: '/ideas', element: <IdeasPage /> },
+      { path: '/ideas/:id', element: <IdeaPage /> },
       { path: '/runs', element: <RunsPage /> },
       { path: '/runs/:id', element: <RunPage /> },
       {

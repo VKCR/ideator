@@ -4,10 +4,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.orm import InstrumentedAttribute
 
-from api.deps import IdPath, Page, PagingDep, SessionDep
+from api.deps import IdPath, Page, PagingDep, SearchQuery, SessionDep
+from api.ideas import IdeaSummary
+from api.search import matches
 from db.models import FundingStage, RevenueStage, Startup, Vertical
 
 router = APIRouter(prefix="/startups", tags=["startups"])
@@ -52,6 +54,8 @@ class StartupDetail(StartupSummary):
     distribution: str | None
     enabler: str | None
     items: list[ItemOut]
+    # The ideas it inspired, newest first.
+    ideas: list[IdeaSummary]
 
 
 class StartupFilters(BaseModel):
@@ -83,7 +87,7 @@ _HAS_PROFILE = Startup.updated_at.is_not(None)
 def list_startups(
     session: SessionDep,
     paging: PagingDep,
-    q: Annotated[str, Query(max_length=200)] = "",
+    q: SearchQuery = "",
     vertical: Vertical | None = None,
     country: str | None = None,
     incubator: str | None = None,
@@ -91,23 +95,20 @@ def list_startups(
     revenue_stage: RevenueStage | None = None,
     sort: Annotated[StartupSort, Query()] = StartupSort.UPDATED,
 ) -> Page[StartupSummary]:
-    query = select(Startup).where(_HAS_PROFILE)
     alias = func.json_each(Startup.aliases).table_valued("value")
-    for word in q.split():
-        query = query.where(
-            or_(
-                *(
-                    column.icontains(word, autoescape=True)
-                    for column in (
-                        Startup.name,
-                        Startup.one_liner,
-                        Startup.problem,
-                        Startup.customer,
-                    )
-                ),
-                exists().select_from(alias).where(alias.c.value.icontains(word, autoescape=True)),
-            )
-        )
+    query = select(Startup).where(
+        _HAS_PROFILE,
+        matches(
+            q,
+            Startup.name,
+            Startup.one_liner,
+            Startup.problem,
+            Startup.customer,
+            also=lambda word: (
+                exists().select_from(alias).where(alias.c.value.icontains(word, autoescape=True))
+            ),
+        ),
+    )
     for column, value in (
         (Startup.vertical, vertical),
         (Startup.hq_country, country),

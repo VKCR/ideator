@@ -19,3 +19,14 @@ PROFILE: dict[str, Any] = {
     "last_funded_at": "2026-05-01",
     "revenue_stage": "unknown",
 }
+
+IDEA: dict[str, Any] = {
+    "title": "Anvil rental for French blacksmiths",
+    "pitch": "Rents anvils by the week",
+    "what_changed": "Rental instead of sale",
+    "problem": "Anvils are expensive",
+    "customer": "Independent blacksmiths",
+    "business_model": "Rental, 50 euros a week",
+    "distribution": "Trade fairs",
+    "enabler": "New craft subsidies",
+}

@@ -1,4 +1,10 @@
-import { Building2, Database, ListChecks, type LucideIcon } from 'lucide-react'
+import {
+  Building2,
+  Database,
+  Lightbulb,
+  ListChecks,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useActiveRuns } from '@/api/runs'
 import { ProgressBar } from '@/components/ProgressBar'
@@ -10,6 +16,7 @@ import { cn } from '@/lib/utils'
 const SECTIONS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/sources', label: 'Sources', icon: Database },
   { to: '/startups', label: 'Startups', icon: Building2 },
+  { to: '/ideas', label: 'Ideas', icon: Lightbulb },
   { to: '/runs', label: 'Runs', icon: ListChecks },
 ]
 

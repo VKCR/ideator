@@ -222,7 +222,7 @@ class Startup(Base):
 
     items: Mapped[list[RawItem]] = relationship(secondary=startup_items, back_populates="startups")
     ideas: Mapped[list["Idea"]] = relationship(
-        secondary=idea_startups, back_populates="inspirations"
+        secondary=idea_startups, back_populates="inspirations", order_by="Idea.id.desc()"
     )
 
 
