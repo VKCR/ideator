@@ -78,7 +78,7 @@ You also choose the number of ideas, 10 by default and 50 at most, and the targe
 | **Vertical swap** | Works out the problem that startups solve, finds other industries with the same problem, compares them and keeps the best ones. | "X's workflow tool, for notaries" |
 | **Reconfigure** | Breaks the startups down into their products and services, and looks for a smarter way to recombine some of them into a new startup. | The order entry of one startup with the demand forecasts of another, for food wholesalers |
 
-A trend links to its startups. **Select all**, on the page of any idea, selects them on the Startups page, ready to be the starting point of another lens.
+A trend links to its startups. **Select all**, in the list of ideas and on the page of each one, selects them on the Startups page, ready to be the starting point of another lens.
 
 Every idea has these fields:
 

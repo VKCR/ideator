@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { CONFIDENCES, MARKETS } from '@/lib/labels'
 import { AssessDialog } from '@/pages/ideas/AssessDialog'
+import { SelectAll } from '@/pages/ideas/SelectAll'
 
 export function IdeaPage() {
   const query = useIdea(Number(useParams().id))
@@ -77,30 +78,16 @@ function Details({ idea }: { idea: Idea }) {
             ),
           }))}
         />
-        <div className="space-y-3">
-          <RelatedList
-            title="Inspired by"
-            items={idea.inspirations.map((startup) => ({
-              id: startup.id,
-              to: `/startups/${startup.id}`,
-              label: startup.name,
-              detail: startup.one_liner,
-            }))}
-          />
-          <Button asChild variant="outline" size="sm">
-            <Link
-              to="/startups"
-              state={{
-                selected: idea.inspirations.map(({ id, name }) => ({
-                  id,
-                  name,
-                })),
-              }}
-            >
-              Select all
-            </Link>
-          </Button>
-        </div>
+        <RelatedList
+          title="Inspired by"
+          action={<SelectAll startups={idea.inspirations} />}
+          items={idea.inspirations.map((startup) => ({
+            id: startup.id,
+            to: `/startups/${startup.id}`,
+            label: startup.name,
+            detail: startup.one_liner,
+          }))}
+        />
       </aside>
     </div>
   )

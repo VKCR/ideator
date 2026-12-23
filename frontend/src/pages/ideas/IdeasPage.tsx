@@ -28,6 +28,7 @@ import {
   withFilters,
 } from '@/lib/urlState'
 import { AssessDialog } from '@/pages/ideas/AssessDialog'
+import { SelectAll } from '@/pages/ideas/SelectAll'
 
 const ASSESSED = { ...VERDICTS, not_assessed: 'Not assessed' }
 
@@ -177,6 +178,9 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
               ))}
               {idea.inspirations.length > 3 &&
                 ` and ${idea.inspirations.length - 3} more`}
+              <div className="mt-1.5">
+                <SelectAll startups={idea.inspirations} />
+              </div>
             </TableCell>
             <TableCell>
               {idea.latest_assessment ? (
