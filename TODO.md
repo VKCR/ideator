@@ -4,3 +4,8 @@
 - Start by implementing the "wiring" of the app + the DB
 - Then implement the various actions
 - Finally implement the various lenses and sources
+- CC setup to try
+  - Plan mode
+  - Long running scaffolding
+- CC setup
+  - /statusline

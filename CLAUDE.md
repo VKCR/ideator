@@ -54,7 +54,7 @@ The main session works directly on `main`. A sub-agent that writes code works in
 
 Every change goes through these steps in order:
 
-1. **Check.** The author runs the tests, linters and type checks for the side changed. For interface changes, they also check the result in the browser, including the console.
+1. **Check.** The author runs the tests, linters and type checks for the side changed. If the change affects what the app does, they also run the app on the development database, use the feature from end to end and check the result. For interface changes, that means in the browser, including the console.
 2. **Review loop.** The author and the `reviewer` sub-agent go back and forth until the bugs are ironed out, as described below.
 3. **Final review.** The user always reviews the change themselves. Show them the change, the main problems the loop fixed, and anything left open. Wait for their explicit approval.
 4. **Land.** Commit to `main`, or merge the branch into it, then push.

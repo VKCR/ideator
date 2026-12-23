@@ -10,7 +10,7 @@ This document describes how Ideator is tested. For the code being tested, see [B
 |---|---|---|
 | Backend | Pyright, ruff, pytest | Types, and the API, worker, actions, sources and lenses |
 | Frontend | TypeScript, Oxlint, Prettier, Vitest | Types, and logic such as filters stored in the URL |
-| Full app | Browser | Each change to the interface, checked by hand |
+| Full app | Browser, API | Each change to what the app does, checked by hand |
 
 The automated tests are free, repeatable and work offline: they never call a real website or model.
 
@@ -43,7 +43,10 @@ Test files sit next to the code they test.
 
 ## 4. Full app
 
-Changes to the interface are checked in a browser with the API and the worker running, including for errors in the console. This uses a separate development database, so real data is never touched.
+Any change to what the app does is checked by using the feature from end to end, with the API and the worker running. This uses a separate development database, so real data is never touched.
+
+- **Interface:** the feature is used in a browser, and the console is checked for errors.
+- **API, worker and actions:** a run is launched, then its status, its errors and the data it saved are checked.
 
 There is no automated browser test suite.
 
