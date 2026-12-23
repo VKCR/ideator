@@ -134,7 +134,7 @@ Startups, ideas and assessments link to one another, so you can move from an ide
 
 ## 6. Getting started
 
-Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage, vertical swap, trend cluster and enabler swap lenses, and assessments. The other sources and lenses described above are still to come.
+Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, all the lenses above and assessments. The other sources are still to come.
 
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 26, [pnpm](https://pnpm.io/) and an [OpenRouter](https://openrouter.ai/) API key.
 

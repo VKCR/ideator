@@ -10,7 +10,7 @@ from citations import RequiredCitations, cite, describe_pages, find_unknown, num
 from config import get_config
 from db.models import Idea, Market, Startup, now
 from errors import RunError
-from lenses.base import Mined, Skipped, find_failed_runs
+from lenses.base import Mined, Skipped
 from lenses.common import (
     DEFAULT_COUNT,
     MARKET_NAMES,
@@ -25,7 +25,7 @@ from lenses.common import (
     find_closest,
     find_earlier_ideas,
     find_pool,
-    is_used,
+    find_written,
     list_startups,
     rank_by_traction,
     refuse_present,
@@ -199,14 +199,7 @@ class EnablerSwap:
         count = params.count or DEFAULT_COUNT
         if not force:
             # Launching a failed run again only gives the ideas that are missing.
-            failed = find_failed_runs(context, self.name, params)
-            written = [
-                idea
-                for idea in earlier.values()
-                if idea.run_id in failed
-                and all(is_used(startup, [idea]) for startup in idea.inspirations)
-            ]
-            count -= len(written)
+            count -= len(find_written(context, self.name, params, by_startup))
             if count < 1:
                 return Skipped("The ideas asked for have already been written")
 

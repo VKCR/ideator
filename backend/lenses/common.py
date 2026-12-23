@@ -15,7 +15,7 @@ from citations import CitedPage
 from config import get_config
 from db.models import FundingStage, Idea, Market, RevenueStage, Startup
 from errors import RunError
-from lenses.base import Mined, NewIdea, Skipped, nothing_changed
+from lenses.base import Mined, NewIdea, Skipped, find_failed_runs, nothing_changed
 from llm import CallError, for_each
 
 logger = logging.getLogger(__name__)
@@ -193,6 +193,23 @@ def find_earlier_ideas(context: RunContext, lens: str, market: Market) -> dict[i
         for startup in idea.inspirations:
             by_startup.setdefault(startup.id, []).append(idea)
     return by_startup
+
+
+def find_written(
+    context: RunContext, lens: str, params: BaseModel, earlier: dict[int, list[Idea]]
+) -> list[Idea]:
+    """The ideas already written by failed runs with the same parameters, among the earlier ones.
+
+    Launching such a run again only gives those that are missing. An idea no longer counts once one
+    of its startups changes.
+    """
+    failed = find_failed_runs(context, lens, params)
+    ideas = {idea.id: idea for ideas in earlier.values() for idea in ideas if idea.run_id in failed}
+    return [
+        idea
+        for idea in ideas.values()
+        if all(is_used(startup, [idea]) for startup in idea.inspirations)
+    ]
 
 
 def is_used(startup: Startup, ideas: list[Idea] | None) -> bool:

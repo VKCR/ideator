@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { MARKETS } from '@/lib/labels'
+import { LENS_CHOICES } from '@/lib/labels'
 import {
   initialValues,
   readFields,
@@ -172,13 +172,15 @@ function Field({
   onChange: (value: string) => void
 }) {
   if (field.kind === 'choice') {
-    const labels: Record<string, string> = MARKETS
     return (
       <LabelledSelect
         label={field.label}
         description={field.description}
         options={Object.fromEntries(
-          field.options.map((option) => [option, labels[option] ?? option]),
+          field.options.map((option) => [
+            option,
+            LENS_CHOICES[option] ?? option,
+          ]),
         )}
         value={value}
         onChange={onChange}

@@ -67,6 +67,7 @@ def test_lenses(client: TestClient) -> None:
         "vertical_swap",
         "trend_cluster",
         "enabler_swap",
+        "bundle",
     ]
     lens = lenses[0]
     assert lens["parameters"]["properties"]["target_market"]["enum"] == ["france", "eu"]

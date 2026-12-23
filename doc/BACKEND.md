@@ -110,6 +110,13 @@ The enabler swap lens works in four steps:
 
 When a failed run is launched again, only the missing ideas are asked for, from a new research.
 
+The unbundle / rebundle lens works in one of two directions:
+
+- **Unbundle.** A model chooses startups whose product does several jobs, from their one-line summaries. Each one then gives an idea, written from its profile and up to 15,000 characters of the pages about it, since only these list what the product does in detail.
+- **Rebundle.** A model chooses groups of 2 to 4 startups that sell different things to the same customer. Each group gives an idea, written from their profiles.
+
+When the user has chosen the startups, the choice is left out: each one is unbundled, or all of them are combined into a single idea. A startup is used once for each market and direction until its profile changes, except in combinations chosen by the user. When a failed run is launched again, only the missing ideas are asked for.
+
 ### Assess
 
 1. **Research.** Give the idea and target market to a model that searches the web, through OpenRouter's Exa search. It returns notes, and code collects the address, title and an excerpt of every page the searches found.
