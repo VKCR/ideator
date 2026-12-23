@@ -36,8 +36,13 @@ class NewsConfig(_Section):
     days: PositiveInt
 
 
+class SpeedrunConfig(_Section):
+    cohorts: PositiveInt
+
+
 class SourcesConfig(_Section):
     yc: YCConfig
+    speedrun: SpeedrunConfig
     eu_startups: NewsConfig
     alleywatch: NewsConfig
 

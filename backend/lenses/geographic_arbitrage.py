@@ -246,7 +246,8 @@ async def _choose(context: RunContext, params: Params, candidates: list[Startup]
 def _traction(startup: Startup) -> tuple[bool, bool, int]:
     return (
         startup.revenue_stage in (RevenueStage.POST_REVENUE, RevenueStage.PROFITABLE),
-        startup.funding_stage != FundingStage.UNKNOWN,
+        # A directory of companies at their start gives a pre-seed round to nearly all of them.
+        startup.funding_stage not in (FundingStage.UNKNOWN, FundingStage.PRE_SEED),
         startup.total_raised or 0,
     )
 

@@ -14,6 +14,7 @@ from sources.base import Company
 # Sites where a page says nothing about the company's domain, whatever the subdomain.
 PLATFORMS = {
     "alleywatch.com",
+    "antler.co",
     "bsky.app",
     "crunchbase.com",
     "discord.com",
@@ -24,6 +25,7 @@ PLATFORMS = {
     "linkedin.com",
     "linktr.ee",
     "producthunt.com",
+    "speedrun.a16z.com",
     "t.me",
     "tiktok.com",
     "twitter.com",

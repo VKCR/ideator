@@ -196,6 +196,18 @@ def test_the_model_gets_the_theme_and_the_traction(
     assert prompt.index("1. Globex | post-revenue | series a") < prompt.index("2. Acme")
 
 
+def test_a_pre_seed_round_is_not_traction(
+    add, mine, choices: list[int], models: FakeModels
+) -> None:
+    add("Unknown")
+    add("Early", funding_stage=FundingStage.PRE_SEED)
+    add("Funded", funding_stage=FundingStage.SEED)
+    choices.clear()
+    mine()
+    [prompt] = models.prompts
+    assert prompt.index("1. Funded") < prompt.index("2. Unknown") < prompt.index("3. Early")
+
+
 def test_nothing_is_repeated_until_a_startup_changes(
     session: Session, add, mine, models: FakeModels
 ) -> None:

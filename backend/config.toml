@@ -4,6 +4,10 @@
 # Number of Y Combinator batches to cover, counting back from the current one.
 batches = 4
 
+[sources.speedrun]
+# Number of cohorts to cover, counting back from the latest one.
+cohorts = 2
+
 [sources.eu_startups]
 # How many days of news to cover.
 days = 90

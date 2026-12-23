@@ -81,7 +81,7 @@ A page already scraped by a source is left to that source, and the run is skippe
 
 The geographic arbitrage lens works in two steps:
 
-1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared, those with the most traction first. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
+1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared, those with the most traction first. A pre-seed round does not count as traction, since some directories give one to nearly every company. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
 2. Write one idea for each startup chosen.
 
 Startups that already inspired an idea for this market are left out until their profile changes. A forced run includes them, and gives the model the earlier ideas so that it proposes something different.
