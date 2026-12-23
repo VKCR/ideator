@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import type { IdeaSummary } from '@/api/client'
 import { useIdeas } from '@/api/ideas'
 import { useLenses } from '@/api/lenses'
+import { useRuns } from '@/api/runs'
 import { FilterSelect } from '@/components/FilterSelect'
 import { Page } from '@/components/Page'
 import { Pagination } from '@/components/Pagination'
@@ -18,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatDateTime } from '@/lib/format'
 import { IDEA_SORTS, keysOf, MARKETS, VERDICTS } from '@/lib/labels'
 import {
   PAGE_SIZE,
@@ -51,6 +52,22 @@ export function IdeasPage() {
     offset: (readPage(params) - 1) * PAGE_SIZE,
   })
   const { data: lenses } = useLenses()
+  const { data: runs } = useRuns({ action: 'mine', limit: 200, offset: 0 })
+  // The # keeps the newest first: an object lists keys that are plain numbers in ascending order.
+  const runOptions: Record<string, string> = Object.fromEntries(
+    (runs?.items ?? [])
+      .filter(({ status }) => status === 'succeeded' || status === 'failed')
+      .map((run) => {
+        const lens = lenses?.find(({ name }) => name === run.params.lens)
+        return [
+          `#${run.id}`,
+          `#${run.id} ${lens?.label ?? String(run.params.lens)}, ${formatDateTime(run.created_at)}`,
+        ]
+      }),
+  )
+  const chosenRun = filters.run_id && `#${filters.run_id}`
+  // A run's page can link here for a run that is not in the list.
+  if (chosenRun) runOptions[chosenRun] ??= `Run ${chosenRun}`
 
   const filterBy = (key: string) => (value: string | undefined) =>
     setParams((current) => withFilters(current, { [key]: value }))
@@ -90,20 +107,18 @@ export function IdeasPage() {
           onChange={filterBy('verdict')}
         />
         <FilterSelect
+          label="Run"
+          options={runOptions}
+          value={chosenRun || undefined}
+          onChange={(value) => filterBy('run')(value?.slice(1))}
+        />
+        <FilterSelect
           label="Sort"
           allLabel={`Sort: ${IDEA_SORTS.newest.toLowerCase()}`}
           options={{ title: IDEA_SORTS.title }}
           value={filters.sort === 'newest' ? undefined : filters.sort}
           onChange={filterBy('sort')}
         />
-        {filters.run_id && (
-          <Button
-            variant="secondary"
-            onClick={() => filterBy('run')(undefined)}
-          >
-            From run #{filters.run_id} ×
-          </Button>
-        )}
       </div>
       <QueryState query={query}>
         {({ items, total }) =>

@@ -117,7 +117,7 @@ Ideator is used through a dashboard served by a **local web server**:
 | **Overview** | See the latest startups, ideas and assessments at a glance, along with the most recently funded startups. |
 | **Sources** | See the configured data sources, switch them on or off, and launch an ingestion. |
 | **Startups** | Browse, search and filter the startup cards, and launch a lens. Open one to see its full profile, the pages it was built from and the ideas it inspired. |
-| **Ideas** | Browse, search and filter the ideas produced by lenses, and launch market research on one for a chosen target market. Open an idea to see its pitch, its breakdown, the startups that inspired it and its assessments. |
+| **Ideas** | Browse, search and filter the ideas produced by lenses, for example by lens run, and launch market research on one for a chosen target market. Open an idea to see its pitch, its breakdown, the startups that inspired it and its assessments. |
 | **Assessments** | Browse, search and filter the results of market research, and open one to read the full report. |
 | **Runs** | Follow the progress of every run (ingestion, lens, market research), and look up past runs and their errors. |
 
