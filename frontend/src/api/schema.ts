@@ -178,6 +178,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assessments */
+        get: operations["list_assessments_assessments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assessments/{assessment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Assessment */
+        get: operations["get_assessment_assessments__assessment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -188,6 +222,135 @@ export interface components {
          */
         Action: "ingest" | "mine" | "assess";
         /**
+         * Argument
+         * @description A step of the reasoning. It cites pages for the facts it relies on.
+         */
+        Argument: {
+            /**
+             * Text
+             * @description One or two sentences
+             */
+            text: string;
+            /**
+             * Pages
+             * @description Numbers of the pages that support it
+             */
+            pages: number[];
+        };
+        /** AssessRequest */
+        AssessRequest: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "assess";
+            params: components["schemas"]["actions__assess__Params"];
+        };
+        /** AssessedIdea */
+        AssessedIdea: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+        };
+        /** AssessmentDetail */
+        AssessmentDetail: {
+            /** Id */
+            id: number;
+            idea: components["schemas"]["AssessedIdea"];
+            target_market: components["schemas"]["Market"];
+            verdict: components["schemas"]["Verdict"];
+            confidence: components["schemas"]["Confidence"];
+            competition: components["schemas"]["Competition"];
+            /** Rationale */
+            rationale: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Run Id */
+            run_id: number;
+            report: components["schemas"]["StoredReport"];
+        };
+        /**
+         * AssessmentSort
+         * @enum {string}
+         */
+        AssessmentSort: "newest" | "verdict";
+        /** AssessmentSummary */
+        AssessmentSummary: {
+            /** Id */
+            id: number;
+            idea: components["schemas"]["AssessedIdea"];
+            target_market: components["schemas"]["Market"];
+            verdict: components["schemas"]["Verdict"];
+            confidence: components["schemas"]["Confidence"];
+            competition: components["schemas"]["Competition"];
+            /** Rationale */
+            rationale: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** CitedPage */
+        CitedPage: {
+            /** Number */
+            number: number;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * Competition
+         * @enum {string}
+         */
+        Competition: "none" | "weak" | "crowded";
+        /** Competitor */
+        Competitor: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @description What it does, and how close it is to the idea
+             */
+            description: string;
+            /**
+             * Stage
+             * @description Its stage, size or funding, only if a page says it
+             */
+            stage: string | null;
+            /**
+             * Pages
+             * @description Numbers of the pages that support it
+             */
+            pages: number[];
+        };
+        /**
+         * Confidence
+         * @enum {string}
+         */
+        Confidence: "low" | "medium" | "high";
+        /**
+         * Finding
+         * @description A fact found on the web.
+         */
+        Finding: {
+            /**
+             * Text
+             * @description One or two sentences
+             */
+            text: string;
+            /**
+             * Pages
+             * @description Numbers of the pages that support it
+             */
+            pages: number[];
+        };
+        /**
          * FundingStage
          * @enum {string}
          */
@@ -196,6 +359,19 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** IdeaAssessment */
+        IdeaAssessment: {
+            /** Id */
+            id: number;
+            target_market: components["schemas"]["Market"];
+            verdict: components["schemas"]["Verdict"];
+            confidence: components["schemas"]["Confidence"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** IdeaDetail */
         IdeaDetail: {
@@ -215,6 +391,7 @@ export interface components {
             created_at: string;
             /** Inspirations */
             inspirations: components["schemas"]["InspirationOut"][];
+            latest_assessment: components["schemas"]["IdeaAssessment"] | null;
             /** Run Id */
             run_id: number;
             /** What Changed */
@@ -229,6 +406,8 @@ export interface components {
             distribution: string;
             /** Enabler */
             enabler: string;
+            /** Assessments */
+            assessments: components["schemas"]["IdeaAssessment"][];
         };
         /**
          * IdeaSort
@@ -253,6 +432,7 @@ export interface components {
             created_at: string;
             /** Inspirations */
             inspirations: components["schemas"]["InspirationOut"][];
+            latest_assessment: components["schemas"]["IdeaAssessment"] | null;
         };
         /** IngestRequest */
         IngestRequest: {
@@ -302,11 +482,39 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** LocalCompetition */
+        LocalCompetition: {
+            /** @description none: nobody does it. weak: only a few, distant or small companies. crowded: several established companies do the same */
+            rating: components["schemas"]["Competition"];
+            /**
+             * Summary
+             * @description Two or three sentences that explain the rating
+             */
+            summary: string;
+            /**
+             * Companies
+             * @description Closest first, 8 at most
+             */
+            companies: components["schemas"]["Competitor"][];
+        };
         /**
          * Market
          * @enum {string}
          */
         Market: "france" | "eu" | "world";
+        /** MarketSize */
+        MarketSize: {
+            /**
+             * Estimate
+             * @description An order of magnitude of what customers could pay each year, such as “€50–100M a year”
+             */
+            estimate: string;
+            /**
+             * Reasoning
+             * @description How the estimate is reached, one step at a time
+             */
+            reasoning: components["schemas"]["Argument"][];
+        };
         /** MineRequest */
         MineRequest: {
             /**
@@ -315,6 +523,13 @@ export interface components {
              */
             action: "mine";
             params: components["schemas"]["actions__mine__Params"];
+        };
+        /** Page[AssessmentSummary] */
+        Page_AssessmentSummary_: {
+            /** Items */
+            items: components["schemas"]["AssessmentSummary"][];
+            /** Total */
+            total: number;
         };
         /** Page[IdeaSummary] */
         Page_IdeaSummary_: {
@@ -490,6 +705,39 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * StoredReport
+         * @description The report with the pages it cites. The numbers are those the model was given.
+         */
+        StoredReport: {
+            competition: components["schemas"]["LocalCompetition"];
+            /**
+             * Blockers
+             * @description What makes it hard to bring to this market
+             */
+            blockers: components["schemas"]["Finding"][];
+            /**
+             * Enablers
+             * @description What makes it easier or more timely there
+             */
+            enablers: components["schemas"]["Finding"][];
+            market: components["schemas"]["MarketSize"];
+            /**
+             * Risks
+             * @description The main reasons it might fail
+             */
+            risks: components["schemas"]["Argument"][];
+            verdict: components["schemas"]["Verdict"];
+            /** @description How far the pages found support the verdict */
+            confidence: components["schemas"]["Confidence"];
+            /**
+             * Rationale
+             * @description One paragraph that explains the verdict
+             */
+            rationale: string;
+            /** Sources */
+            sources: components["schemas"]["CitedPage"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -504,11 +752,22 @@ export interface components {
             ctx?: Record<string, never>;
         };
         /**
+         * Verdict
+         * @enum {string}
+         */
+        Verdict: "promising" | "uncertain" | "weak";
+        /**
          * Vertical
          * @description The industries to choose from, so that startups can be filtered by them.
          * @enum {string}
          */
         Vertical: "agriculture" | "automotive" | "biotech_pharma" | "climate_energy" | "construction" | "consumer" | "cybersecurity" | "defense_space" | "developer_tools" | "education" | "finance" | "food_hospitality" | "government" | "healthcare" | "hr_recruiting" | "insurance" | "legal" | "logistics" | "manufacturing" | "marketing_sales" | "media_entertainment" | "real_estate" | "retail_ecommerce" | "robotics_hardware" | "travel" | "cross_industry" | "other";
+        /** Params */
+        actions__assess__Params: {
+            /** Idea */
+            idea: number;
+            target_market: components["schemas"]["Market"];
+        };
         /** Params */
         actions__ingest__Params: {
             /** Url */
@@ -583,7 +842,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["IngestRequest"] | components["schemas"]["MineRequest"];
+                "application/json": components["schemas"]["IngestRequest"] | components["schemas"]["MineRequest"] | components["schemas"]["AssessRequest"];
             };
         };
         responses: {
@@ -595,6 +854,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RunOut"];
                 };
+            };
+            /** @description Unknown idea */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Already queued or running */
             409: {
@@ -837,6 +1103,7 @@ export interface operations {
                 q?: string;
                 lens?: string | null;
                 target_market?: components["schemas"]["Market"] | null;
+                verdict?: components["schemas"]["Verdict"] | "not_assessed" | null;
                 run_id?: number | null;
                 sort?: components["schemas"]["IdeaSort"];
                 limit?: number;
@@ -889,6 +1156,83 @@ export interface operations {
                 };
             };
             /** @description Unknown idea */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assessments_assessments_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                target_market?: components["schemas"]["Market"] | null;
+                verdict?: components["schemas"]["Verdict"] | null;
+                confidence?: components["schemas"]["Confidence"] | null;
+                competition?: components["schemas"]["Competition"] | null;
+                run_id?: number | null;
+                sort?: components["schemas"]["AssessmentSort"];
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AssessmentSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_assessment_assessments__assessment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentDetail"];
+                };
+            };
+            /** @description Unknown assessment */
             404: {
                 headers: {
                     [name: string]: unknown;

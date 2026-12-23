@@ -1,11 +1,15 @@
 import type {
   Action,
+  AssessmentSort,
+  Competition,
+  Confidence,
   FundingStage,
   IdeaSort,
   Market,
   RevenueStage,
   RunStatus,
   StartupSort,
+  Verdict,
   Vertical,
 } from '@/api/client'
 
@@ -55,6 +59,29 @@ export const MARKETS: Record<Market, string> = {
   france: 'France',
   eu: 'European Union',
   world: 'World',
+}
+
+export const ASSESSMENT_SORTS: Record<AssessmentSort, string> = {
+  newest: 'Newest',
+  verdict: 'Best verdict',
+}
+
+export const VERDICTS: Record<Verdict, string> = {
+  promising: 'Promising',
+  uncertain: 'Uncertain',
+  weak: 'Weak',
+}
+
+export const CONFIDENCES: Record<Confidence, string> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+}
+
+export const COMPETITIONS: Record<Competition, string> = {
+  none: 'None',
+  weak: 'Weak',
+  crowded: 'Crowded',
 }
 
 export const VERTICALS: Record<Vertical, string> = {

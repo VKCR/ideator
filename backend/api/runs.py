@@ -5,9 +5,9 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select, text
 
-from actions import ingest, mine
+from actions import assess, ingest, mine
 from api.deps import IdPath, Page, PagingDep, SessionDep
-from db.models import Action, Run, RunStatus
+from db.models import Action, Idea, Run, RunStatus
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -38,11 +38,27 @@ class MineRequest(BaseModel):
     params: mine.Params
 
 
-LaunchRequest = Annotated[IngestRequest | MineRequest, Field(discriminator="action")]
+class AssessRequest(BaseModel):
+    action: Literal[Action.ASSESS]
+    params: assess.Params
 
 
-@router.post("", status_code=201, responses={409: {"description": "Already queued or running"}})
+LaunchRequest = Annotated[
+    IngestRequest | MineRequest | AssessRequest, Field(discriminator="action")
+]
+
+
+@router.post(
+    "",
+    status_code=201,
+    responses={
+        404: {"description": "Unknown idea"},
+        409: {"description": "Already queued or running"},
+    },
+)
 def launch_run(request: LaunchRequest, session: SessionDep) -> RunOut:
+    if isinstance(request, AssessRequest) and not session.get(Idea, request.params.idea):
+        raise HTTPException(404, "Unknown idea")
     params = request.params.model_dump(mode="json", exclude_none=True)
     # Hold the write lock, so that two identical requests can't both find nothing.
     session.execute(text("BEGIN IMMEDIATE"))

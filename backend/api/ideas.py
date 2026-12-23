@@ -1,15 +1,15 @@
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import AliasPath, BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import selectinload
 
 from api.deps import MAX_INTEGER, IdPath, Page, PagingDep, SearchQuery, SessionDep
 from api.search import matches
-from db.models import Idea, Market
+from db.models import Assessment, Confidence, Idea, Market, Verdict
 
 router = APIRouter(prefix="/ideas", tags=["ideas"])
 
@@ -22,6 +22,16 @@ class InspirationOut(BaseModel):
     one_liner: str | None
 
 
+class IdeaAssessment(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    target_market: Market
+    verdict: Verdict
+    confidence: Confidence
+    created_at: datetime
+
+
 class IdeaSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -32,6 +42,7 @@ class IdeaSummary(BaseModel):
     target_market: Market
     created_at: datetime = Field(validation_alias=AliasPath("run", "created_at"))
     inspirations: list[InspirationOut]
+    latest_assessment: IdeaAssessment | None
 
 
 class IdeaDetail(IdeaSummary):
@@ -42,6 +53,8 @@ class IdeaDetail(IdeaSummary):
     business_model: str
     distribution: str
     enabler: str
+    # Newest first.
+    assessments: list[IdeaAssessment]
 
 
 class IdeaSort(StrEnum):
@@ -59,6 +72,7 @@ def list_ideas(
     q: SearchQuery = "",
     lens: str | None = None,
     target_market: Market | None = None,
+    verdict: Verdict | Literal["not_assessed"] | None = None,
     run_id: Annotated[int | None, Query(ge=1, le=MAX_INTEGER)] = None,
     sort: Annotated[IdeaSort, Query()] = IdeaSort.NEWEST,
 ) -> Page[IdeaSummary]:
@@ -70,9 +84,18 @@ def list_ideas(
     ):
         if value:
             query = query.where(column == value)
+    if verdict == "not_assessed":
+        query = query.where(~Idea.assessments.any())
+    elif verdict:
+        latest = select(func.max(Assessment.id)).group_by(Assessment.idea_id)
+        query = query.where(
+            Idea.assessments.any(and_(Assessment.id.in_(latest), Assessment.verdict == verdict))
+        )
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     ideas = session.scalars(
-        query.options(selectinload(Idea.run), selectinload(Idea.inspirations))
+        query.options(
+            *(selectinload(one) for one in (Idea.run, Idea.inspirations, Idea.assessments))
+        )
         .order_by(_ORDER[sort], Idea.id.desc())
         .limit(paging.limit)
         .offset(paging.offset)

@@ -28,7 +28,7 @@ Routes are handled by React Router.
 | `/startups` | Startup cards, with search and filters | Mine |
 | `/startups/:id` | Full profile, the pages it was built from and the ideas it inspired | – |
 | `/ideas` | Ideas, with search and filters | Assess |
-| `/ideas/:id` | Pitch, breakdown, inspirations and assessments | – |
+| `/ideas/:id` | Pitch, breakdown, inspirations and assessments | Assess |
 | `/assessments` | Assessments, with search and filters | – |
 | `/assessments/:id` | Full report | – |
 | `/runs` | Current and past runs | – |
@@ -46,7 +46,7 @@ Routes are handled by React Router.
 
 ## 4. Runs
 
-Each action has a launch form, which opens from the page listed above.
+Each action has a launch form, which opens from the pages listed above.
 
 The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option. The startups ticked in the list are passed to the lens.
 

@@ -246,7 +246,13 @@ class Idea(Base):
     inspirations: Mapped[list[Startup]] = relationship(
         secondary=idea_startups, back_populates="ideas"
     )
-    assessments: Mapped[list["Assessment"]] = relationship(back_populates="idea")
+    assessments: Mapped[list["Assessment"]] = relationship(
+        back_populates="idea", order_by="Assessment.id.desc()"
+    )
+
+    @property
+    def latest_assessment(self) -> "Assessment | None":
+        return self.assessments[0] if self.assessments else None
 
 
 class Assessment(Base):

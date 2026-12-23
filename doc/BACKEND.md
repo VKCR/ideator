@@ -88,8 +88,11 @@ Startups that already inspired an idea for this market are left out until their 
 
 ### Assess
 
-1. Give the idea and target market to the research agent, which searches the web.
-2. Save its report as a new assessment.
+1. **Research.** Give the idea and target market to a model that searches the web, through OpenRouter's Exa search. It returns notes, and code collects the address, title and an excerpt of every page the searches found.
+2. **Write.** Give the notes and the numbered pages to the model, which writes the report and cites pages by their number. A number that is not in the list is refused and the model corrects it, so a report can't cite a page that was not found.
+3. Save the report as a new assessment, with the pages it cites.
+
+Competitors, blockers and enablers must cite at least one page. A step of the market sizing or a risk may rest on an assumption, and is then shown as having no source.
 
 ---
 

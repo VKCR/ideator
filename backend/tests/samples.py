@@ -30,3 +30,23 @@ IDEA: dict[str, Any] = {
     "distribution": "Trade fairs",
     "enabler": "New craft subsidies",
 }
+
+REPORT: dict[str, Any] = {
+    "competition": {
+        "rating": "weak",
+        "summary": "One small company",
+        "companies": [
+            {"name": "Rival", "description": "Rents anvils", "stage": "Seed", "pages": [1]}
+        ],
+    },
+    "blockers": [{"text": "Anvils are regulated", "pages": [2]}],
+    "enablers": [],
+    "market": {
+        "estimate": "€1–5M a year",
+        "reasoning": [{"text": "Assuming 1,000 blacksmiths", "pages": []}],
+    },
+    "risks": [{"text": "Rival may lower its prices", "pages": [1]}],
+    "verdict": "uncertain",
+    "confidence": "medium",
+    "rationale": "The market is small but open.",
+}

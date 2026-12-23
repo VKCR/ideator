@@ -2,11 +2,13 @@
 
 import math
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from functools import cached_property
 from typing import Any
 
 from pydantic import BaseModel
-from pydantic_ai import Agent
+from pydantic_ai import Agent, ModelRetry, WebSearchTool
+from pydantic_ai.capabilities import NativeTool
 from pydantic_ai.embeddings import EmbeddingModel
 from pydantic_ai.embeddings.openai import OpenAIEmbeddingModel
 from pydantic_ai.exceptions import (
@@ -32,6 +34,21 @@ class CallError(Exception):
     """A call that failed, or whose answer is unusable. Other calls may still work."""
 
 
+@dataclass(frozen=True)
+class FoundPage:
+    """A page found by a web search, with the part of its text that the search returned."""
+
+    url: str
+    title: str
+    excerpt: str
+
+
+@dataclass(frozen=True)
+class Research:
+    notes: str
+    pages: list[FoundPage]
+
+
 class LLM:
     """Calls models on behalf of one run, and stops it when it reaches its spending cap.
 
@@ -48,20 +65,64 @@ class LLM:
         return openrouter()
 
     async def generate[T: BaseModel](
-        self, model: str, output_type: type[T], instructions: str, prompt: str
+        self,
+        model: str,
+        output_type: type[T],
+        instructions: str,
+        prompt: str,
+        check: Callable[[T], str | None] = lambda _: None,
     ) -> T:
-        """Ask a model for an answer that fits the output type. An invalid answer is retried."""
+        """Ask a model for an answer that fits the output type. An invalid answer is retried.
+
+        `check` looks for what the type can't express, and returns what is wrong for the model.
+        """
         agent = Agent(
             _MeteredModel(chat_model(model, self._provider), self),
             output_type=output_type,
             instructions=instructions,
             retries=2,
         )
+
+        @agent.output_validator
+        def validate(answer: T) -> T:
+            if problem := check(answer):
+                raise ModelRetry(problem)
+            return answer
+
         try:
             result = await agent.run(prompt)
         except AgentRunError as error:
             raise _translate(error) from error
         return result.output
+
+    async def research(self, model: str, instructions: str, prompt: str) -> Research:
+        """Let a model search the web, and return its notes with every page it found."""
+        config = get_config().web_search
+        search = WebSearchTool(
+            max_uses=config.max_searches,
+            provider_settings={
+                "openrouter": {
+                    # The model provider's own search would not say which pages it found.
+                    "engine": "exa",
+                    "max_results": config.results_per_search,
+                    "max_characters": config.characters_per_result,
+                }
+            },
+        )
+        agent = Agent(
+            _MeteredModel(chat_model(model, self._provider), self),
+            instructions=instructions,
+            capabilities=[NativeTool(search)],
+        )
+        try:
+            result = await agent.run(prompt)
+        except AgentRunError as error:
+            raise _translate(error) from error
+        reason = result.response.finish_reason
+        if reason in ("length", "error", "content_filter"):
+            raise CallError(f"{model} stopped before the end of its research ({reason})")
+        pages = _found_pages(result.all_messages(), config.characters_per_result)
+        return Research(result.output, pages)
 
     async def embed(self, texts: Sequence[str]) -> list[Sequence[float]]:
         """Compute the embedding of each text, with the model set in the configuration."""
@@ -95,6 +156,28 @@ class LLM:
             raise RunError("OpenRouter did not report a cost, so the spending cap can't be applied")
         self.spent += dollars
         self._on_cost(dollars)
+
+
+def _found_pages(messages: list[ModelMessage], characters: int) -> list[FoundPage]:
+    """The pages that the searches returned, each one once."""
+    pages: dict[str, FoundPage] = {}
+    for message in messages:
+        details = message.provider_details if isinstance(message, ModelResponse) else None
+        for annotation in (details or {}).get("annotations", []):
+            citation = annotation.get("url_citation") or {}
+            url = citation.get("url") or ""
+            if url.startswith(("http://", "https://")) and url not in pages:
+                pages[url] = FoundPage(
+                    url=url,
+                    title=" ".join(_clean(citation.get("title") or url).split()),
+                    excerpt=_clean(citation.get("content") or "").strip()[:characters],
+                )
+    return list(pages.values())
+
+
+def _clean(text: str) -> str:
+    """Replace the halves of characters left by a text that was cut, which can't be sent again."""
+    return text.encode("utf-8", "replace").decode()
 
 
 def _is_vector(vector: Any) -> bool:

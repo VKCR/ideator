@@ -39,6 +39,7 @@ class SourcesConfig(_Section):
 class ModelsConfig(_Section):
     profile: ModelName
     mine: ModelName
+    assess: ModelName
 
 
 class EmbeddingsConfig(_Section):
@@ -46,15 +47,23 @@ class EmbeddingsConfig(_Section):
     dollars_per_million_tokens: NonNegativeFloat
 
 
+class WebSearchConfig(_Section):
+    max_searches: PositiveInt
+    results_per_search: PositiveInt
+    characters_per_result: PositiveInt
+
+
 class SpendingCapsConfig(_Section):
     ingest: PositiveFloat
     mine: PositiveFloat
+    assess: PositiveFloat
 
 
 class Config(_Section):
     sources: SourcesConfig
     models: ModelsConfig
     embeddings: EmbeddingsConfig
+    web_search: WebSearchConfig
     spending_caps: SpendingCapsConfig
     euro_rates: dict[str, PositiveFloat]
 

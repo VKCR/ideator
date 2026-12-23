@@ -17,7 +17,16 @@ export type Idea = Schemas['IdeaDetail']
 export type IdeaSummary = Schemas['IdeaSummary']
 export type IdeaSort = Schemas['IdeaSort']
 export type Market = Schemas['Market']
-export type LaunchRequest = Schemas['IngestRequest'] | Schemas['MineRequest']
+export type Assessment = Schemas['AssessmentDetail']
+export type AssessmentSummary = Schemas['AssessmentSummary']
+export type AssessmentSort = Schemas['AssessmentSort']
+export type Report = Schemas['StoredReport']
+export type CitedPage = Schemas['CitedPage']
+export type Verdict = Schemas['Verdict']
+export type Confidence = Schemas['Confidence']
+export type Competition = Schemas['Competition']
+export type LaunchRequest =
+  Schemas['IngestRequest'] | Schemas['MineRequest'] | Schemas['AssessRequest']
 
 export const client = createClient<paths>({ baseUrl: '/api' })
 

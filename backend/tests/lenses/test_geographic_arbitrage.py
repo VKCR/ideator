@@ -136,6 +136,14 @@ def test_the_user_is_told_which_startups_were_left_out(session: Session, add, mi
     )
 
 
+def test_a_skipped_run_also_explains_what_was_left_out(session: Session, add, mine) -> None:
+    acme, closed = add("Acme"), add("Initech", active=False)
+    save(session, acme)
+    assert mine(startups=[acme.id, closed.id]) == Skipped(
+        "These startups have already inspired ideas for this market. Left out: Initech (closed)"
+    )
+
+
 def test_only_the_startups_the_user_chose_are_explained(add, mine) -> None:
     add("Acme")
     add("Initech", active=False)

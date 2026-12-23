@@ -8,6 +8,7 @@ import { Page } from '@/components/Page'
 import { Pagination } from '@/components/Pagination'
 import { QueryState } from '@/components/QueryState'
 import { SearchInput } from '@/components/SearchInput'
+import { VerdictBadge } from '@/components/VerdictBadge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -18,7 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDate } from '@/lib/format'
-import { IDEA_SORTS, keysOf, MARKETS } from '@/lib/labels'
+import { IDEA_SORTS, keysOf, MARKETS, VERDICTS } from '@/lib/labels'
 import {
   PAGE_SIZE,
   readNumber,
@@ -26,6 +27,9 @@ import {
   readPage,
   withFilters,
 } from '@/lib/urlState'
+import { AssessDialog } from '@/pages/ideas/AssessDialog'
+
+const ASSESSED = { ...VERDICTS, not_assessed: 'Not assessed' }
 
 export function IdeasPage() {
   const [params, setParams] = useSearchParams()
@@ -33,6 +37,7 @@ export function IdeasPage() {
     q: params.get('q') ?? undefined,
     lens: params.get('lens') ?? undefined,
     target_market: readOption(params, 'target_market', keysOf(MARKETS)),
+    verdict: readOption(params, 'verdict', keysOf(ASSESSED)),
     run_id: readNumber(params, 'run'),
     sort: readOption(params, 'sort', keysOf(IDEA_SORTS)),
   }
@@ -76,6 +81,12 @@ export function IdeasPage() {
           options={MARKETS}
           value={filters.target_market}
           onChange={filterBy('target_market')}
+        />
+        <FilterSelect
+          label="Verdict"
+          options={ASSESSED}
+          value={filters.verdict}
+          onChange={filterBy('verdict')}
         />
         <FilterSelect
           label="Sort"
@@ -132,7 +143,9 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
           <TableHead>Idea</TableHead>
           <TableHead>Market</TableHead>
           <TableHead>Inspired by</TableHead>
+          <TableHead>Verdict</TableHead>
           <TableHead>Created</TableHead>
+          <TableHead />
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -163,7 +176,23 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
                 </span>
               ))}
             </TableCell>
+            <TableCell>
+              {idea.latest_assessment ? (
+                <Link to={`/assessments/${idea.latest_assessment.id}`}>
+                  <VerdictBadge verdict={idea.latest_assessment.verdict} />
+                </Link>
+              ) : (
+                '–'
+              )}
+            </TableCell>
             <TableCell>{formatDate(idea.created_at)}</TableCell>
+            <TableCell>
+              <AssessDialog idea={idea}>
+                <Button variant="outline" size="sm">
+                  Assess
+                </Button>
+              </AssessDialog>
+            </TableCell>
           </TableRow>
         ))}
       </TableBody>

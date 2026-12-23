@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import type { Run } from '@/api/client'
+import type { Market, Run } from '@/api/client'
+import { useIdea } from '@/api/ideas'
 import { useLenses } from '@/api/lenses'
 import { useStartup } from '@/api/startups'
 import { ExternalLink } from '@/components/ExternalLink'
@@ -11,7 +12,7 @@ import { readFields } from '@/lib/lensForm'
 export function RunParams({ run }: { run: Run }) {
   if (run.action === 'ingest') return <IngestParams params={run.params} />
   if (run.action === 'mine') return <MineParams params={run.params} />
-  return null
+  return <AssessParams params={run.params} />
 }
 
 function IngestParams({ params }: { params: { url?: string } }) {
@@ -60,6 +61,27 @@ function MineParams({
         )
       })}
       {params.force && <Fact label="Forced">Yes</Fact>}
+    </>
+  )
+}
+
+function AssessParams({
+  params,
+}: {
+  params: { idea?: number; target_market?: Market }
+}) {
+  const { data: idea } = useIdea(params.idea!)
+  return (
+    <>
+      <Fact label="Idea">
+        <Link
+          to={`/ideas/${params.idea}`}
+          className="underline underline-offset-4"
+        >
+          {idea?.title ?? `#${params.idea}`}
+        </Link>
+      </Fact>
+      <Fact label="Target market">{MARKETS[params.target_market!]}</Fact>
     </>
   )
 }

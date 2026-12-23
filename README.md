@@ -86,7 +86,7 @@ Lens runs are **idempotent**: running a lens again with the same parameters on u
 
 ### 3.3 Assess: automated due diligence
 
-Each idea gets an **assessment** for its target market. The assessment is a structured report in which every claim cites its sources:
+Each idea gets an **assessment** for its target market. The assessment is a structured report in which every fact found on the web cites its sources, and assumptions are shown as such. Only its summaries, which repeat these facts, have no citations of their own:
 
 | Section | Content |
 |---|---|

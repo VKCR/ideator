@@ -1,5 +1,6 @@
 import {
   Building2,
+  ClipboardCheck,
   Database,
   Lightbulb,
   ListChecks,
@@ -17,6 +18,7 @@ const SECTIONS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/sources', label: 'Sources', icon: Database },
   { to: '/startups', label: 'Startups', icon: Building2 },
   { to: '/ideas', label: 'Ideas', icon: Lightbulb },
+  { to: '/assessments', label: 'Assessments', icon: ClipboardCheck },
   { to: '/runs', label: 'Runs', icon: ListChecks },
 ]
 

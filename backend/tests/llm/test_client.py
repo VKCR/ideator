@@ -1,4 +1,5 @@
 import asyncio
+import json
 from dataclasses import replace
 
 import httpx2
@@ -12,7 +13,7 @@ import config
 import llm.client
 from config import get_config
 from errors import RunError
-from llm import LLM, CallError
+from llm import LLM, CallError, FoundPage, Research
 from tests.fakes import FakeModels
 
 
@@ -74,12 +75,21 @@ def test_an_unknown_cost_stops_the_run(model: LLM, models: FakeModels) -> None:
 def openrouter(monkeypatch: pytest.MonkeyPatch):
     """Answers the requests sent to OpenRouter, to test how its real responses are read."""
 
-    def answer(status: int, body: dict | str) -> None:
-        transport = httpx2.MockTransport(lambda request: httpx2.Response(status, json=body))
+    def answer(status: int, body: dict | str) -> list[str]:
+        sent: list[str] = []
+
+        def respond(request: httpx2.Request) -> httpx2.Response:
+            sent.append(request.content.decode())
+            return httpx2.Response(
+                status, text=json.dumps(body), headers={"content-type": "application/json"}
+            )
+
+        transport = httpx2.MockTransport(respond)
         http_client = httpx2.AsyncClient(transport=transport)
         provider = OpenRouterProvider(api_key="test", http_client=http_client)
         provider.client.max_retries = 0
         monkeypatch.setattr(llm.client, "openrouter", lambda: provider)
+        return sent
 
     monkeypatch.setattr(pydantic_ai.models, "ALLOW_MODEL_REQUESTS", True)
     return answer
@@ -188,3 +198,92 @@ def test_a_missing_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(config, "dotenv_values", lambda path: {})
     with pytest.raises(RunError, match="OPENROUTER_API_KEY is missing"):
         llm.client.openrouter()
+
+
+def test_research_returns_the_pages_found_once_each(
+    model: LLM, costs: list[float], models: FakeModels
+) -> None:
+    models.notes = "Notes"
+    models.pages = [
+        {"url": "https://a.test/", "title": " A\n page", "content": "x" * 10_000},
+        {"url": "https://a.test/", "title": "Again", "content": ""},
+        {"url": "javascript:alert(1)", "title": "Not a page", "content": ""},
+        {"url": "https://b.test/"},
+    ]
+    research = asyncio.run(model.research("openai/any", "Instructions", "Prompt"))
+    assert research.notes == "Notes"
+    assert [(page.url, page.title) for page in research.pages] == [
+        ("https://a.test/", "A page"),
+        ("https://b.test/", "https://b.test/"),
+    ]
+    assert len(research.pages[0].excerpt) == get_config().web_search.characters_per_result
+    assert costs == [0.5]
+
+
+def answer_with_page(finish_reason: str) -> dict:
+    """The answer of OpenRouter to a research that found one page."""
+    page = {
+        "url": "https://a.test/",
+        "title": "A",
+        # Cut in the middle of an emoji.
+        "content": "Text \ud83d",
+        "start_index": 0,
+        "end_index": 0,
+    }
+    message = {
+        "role": "assistant",
+        "content": "Notes",
+        "annotations": [{"type": "url_citation", "url_citation": page}],
+    }
+    choice = {
+        "index": 0,
+        "finish_reason": finish_reason,
+        "native_finish_reason": finish_reason,
+        "message": message,
+    }
+    return {
+        "id": "1",
+        "object": "chat.completion",
+        "created": 1,
+        "model": "openai/any",
+        "provider": "OpenAI",
+        "choices": [choice],
+        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2, "cost": 0.25},
+    }
+
+
+def test_research_searches_the_web_through_openrouter(model: LLM, openrouter) -> None:
+    sent = openrouter(200, answer_with_page("stop"))
+    research = asyncio.run(model.research("openai/any", "Instructions", "Prompt"))
+    assert research == Research("Notes", [FoundPage("https://a.test/", "A", "Text ?")])
+    assert model.spent == 0.25
+    [tool] = json.loads(sent[0])["tools"]
+    limits = get_config().web_search
+    expected = {
+        "engine": "exa",
+        "max_uses": limits.max_searches,
+        "max_results": limits.results_per_search,
+        "max_characters": limits.characters_per_result,
+    }
+    assert {key: tool["parameters"].get(key) for key in expected} == expected
+
+
+@pytest.mark.parametrize("reason", ["length", "error", "content_filter"])
+def test_a_research_that_was_cut_off_is_refused(model: LLM, openrouter, reason: str) -> None:
+    openrouter(200, answer_with_page(reason))
+    with pytest.raises(CallError):
+        asyncio.run(model.research("openai/any", "Instructions", "Prompt"))
+
+
+def test_an_answer_refused_by_the_check_is_retried(
+    model: LLM, costs: list[float], models: FakeModels
+) -> None:
+    answers = iter([{"value": 1}, {"value": 2}])
+    models.answer = lambda prompt: next(answers)
+
+    def check(answer: Answer) -> str | None:
+        return "Too low" if answer.value < 2 else None
+
+    answer = asyncio.run(model.generate("openai/any", Answer, "", "Prompt", check=check))
+    assert answer == Answer(value=2)
+    assert costs == [0.5, 0.5]

@@ -6,14 +6,26 @@ import { Fact, Facts } from '@/components/Facts'
 import { Page } from '@/components/Page'
 import { QueryState } from '@/components/QueryState'
 import { RelatedList } from '@/components/RelatedList'
+import { VerdictBadge } from '@/components/VerdictBadge'
 import { Badge } from '@/components/ui/badge'
-import { formatDateTime } from '@/lib/format'
-import { MARKETS } from '@/lib/labels'
+import { Button } from '@/components/ui/button'
+import { formatDate, formatDateTime } from '@/lib/format'
+import { CONFIDENCES, MARKETS } from '@/lib/labels'
+import { AssessDialog } from '@/pages/ideas/AssessDialog'
 
 export function IdeaPage() {
   const query = useIdea(Number(useParams().id))
   return (
-    <Page title={query.data?.title ?? 'Idea'}>
+    <Page
+      title={query.data?.title ?? 'Idea'}
+      actions={
+        query.data && (
+          <AssessDialog idea={query.data}>
+            <Button>Assess</Button>
+          </AssessDialog>
+        )
+      }
+    >
       <QueryState query={query}>{(idea) => <Details idea={idea} />}</QueryState>
     </Page>
   )
@@ -50,6 +62,21 @@ function Details({ idea }: { idea: Idea }) {
         </Facts>
       </div>
       <aside className="w-72 shrink-0 space-y-6">
+        <RelatedList
+          title="Assessments"
+          empty="Not assessed yet."
+          items={idea.assessments.map((assessment) => ({
+            id: assessment.id,
+            to: `/assessments/${assessment.id}`,
+            label: `${MARKETS[assessment.target_market]}, ${formatDate(assessment.created_at)}`,
+            detail: (
+              <>
+                <VerdictBadge verdict={assessment.verdict} />{' '}
+                {CONFIDENCES[assessment.confidence]} confidence
+              </>
+            ),
+          }))}
+        />
         <RelatedList
           title="Inspired by"
           items={idea.inspirations.map((startup) => ({

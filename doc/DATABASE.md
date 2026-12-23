@@ -67,7 +67,7 @@ A profile is regenerated from all its raw items when one of them has a more rece
 | `idea_id`, `run_id` | The idea it covers and the run that produced it |
 | `target_market` | France, EU or World |
 | `verdict`, `confidence`, `competition` | Kept as columns so that ideas can be filtered by them |
-| `report` | JSON: the text of each section, including citations |
+| `report` | JSON: the text of each section, the numbers of the pages each statement cites, and the title and address of these pages |
 | `created_at` | Date of the assessment |
 
 ### `runs`

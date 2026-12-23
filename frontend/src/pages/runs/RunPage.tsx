@@ -92,5 +92,11 @@ function NextStep({ run }: { run: Run }) {
         <Link to={`/ideas?run=${run.id}`}>See the ideas</Link>
       </Button>
     )
+  if (run.action === 'assess' && run.status === 'succeeded')
+    return (
+      <Button asChild variant="outline">
+        <Link to={`/assessments?run=${run.id}`}>See the assessment</Link>
+      </Button>
+    )
   return null
 }

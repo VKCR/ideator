@@ -8,17 +8,25 @@ batches = 4
 # Names from https://openrouter.ai/models.
 profile = "anthropic/claude-haiku-5.5"
 mine = "anthropic/claude-sonnet-5.6"
+assess = "anthropic/claude-sonnet-5.6"
 
 [embeddings]
 # After a change of model, the next ingestion computes every embedding again.
 model = "baai/bge-m3"
 dollars_per_million_tokens = 0.01
 
+[web_search]
+# For each assessment. A search costs about $0.007, plus what the model pays to read the results.
+max_searches = 12
+results_per_search = 5
+characters_per_result = 2000
+
 [spending_caps]
 # The most a run can spend on models, in US dollars. Calls already under way when a run reaches its
 # cap are allowed to finish.
 ingest = 3.0
 mine = 2.0
+assess = 1.0
 
 [euro_rates]
 # Value of one unit of each currency in euros, to compare amounts raised. An approximation is enough.

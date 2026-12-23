@@ -49,6 +49,8 @@ You turn a startup that works abroad into an idea for a new company in a target 
 
 - Adapt it for real: its customers, regulation, public bodies, existing software, language, prices
   in euros and buying habits. A translation of the original is not an idea.
+- For the European Union, the idea must suit several of its countries, with a reason to serve them
+  together. Say which one to start with.
 - Be concrete: say who buys first, and what the first version does.
 - Mention a law, a public body or a figure only if you are sure that it exists. Never present the
   absence of local competitors as a fact, since it has not been checked.
@@ -146,7 +148,10 @@ class GeographicArbitrage:
                 startup for startup in candidates if not _is_used(startup, earlier.get(startup.id))
             ]
             if not fresh:
-                return Skipped("These startups have already inspired ideas for this market")
+                reason = "These startups have already inspired ideas for this market"
+                if unusable:
+                    reason += f". Left out: {', '.join(unusable)}"
+                return Skipped(reason)
             if params.startups:
                 unusable += [
                     f"{startup.name} (already used)"
