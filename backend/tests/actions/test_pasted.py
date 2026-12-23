@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from actions import ingest, pasted
 from actions.base import Outcome, RunContext
-from actions.pasted import is_on_page
+from actions.identify import is_on_page
 from db.models import Action, RawItem, Run, Startup, now
 from errors import RunError
 from sources.base import Company, ScrapedItem
@@ -104,6 +104,36 @@ def test_a_page_that_a_source_covers_is_left_to_it(
     assert outcome == Outcome("Acme already comes from Y Combinator", skipped=True)
     assert item.content == "From YC"
     assert not models.prompts
+
+
+def test_pasting_an_article_where_no_company_was_found_looks_again(
+    session: Session, pages, identity
+) -> None:
+    item = RawItem(source="yc", url=PAGE.url, content="From the feed", updated_at=now())
+    session.add(item)
+    session.commit()
+    identity["name"] = None
+    with pytest.raises(RunError, match="about one company"):
+        paste(session)
+
+    identity["name"] = "Acme"
+    assert paste(session) == Outcome("Acme: profile written")
+    assert [startup.name for startup in item.startups] == ["Acme"]
+    assert (item.source, item.content) == ("yc", "From the feed")
+    assert paste(session).skipped
+
+
+def test_an_article_linked_later_updates_the_profile_of_a_known_startup(
+    session: Session, pages, identity, models: FakeModels
+) -> None:
+    saved_at = now() - timedelta(days=3)
+    article = RawItem(source="yc", url=PAGE.url, content="From the feed", updated_at=saved_at)
+    acme = Startup(name="Acme", domain="acme.com", updated_at=now() - timedelta(days=1))
+    session.add_all([article, acme])
+    session.commit()
+    assert paste(session) == Outcome("Acme: profile written")
+    assert acme.items == [article]
+    assert "From the feed" in models.prompts[-1]
 
 
 @pytest.mark.parametrize("name", [None, "", "N/A", "Unknown", "None", "-"])

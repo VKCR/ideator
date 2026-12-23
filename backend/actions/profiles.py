@@ -67,6 +67,8 @@ You write the profile of a startup from what public sources say about it.
   that something is unknown, not stated or unclear, and never mention the sources.
 - Judge whether customers are businesses or consumers from who pays. A directory's category, such as
   "B2B", can be wrong: when it contradicts the description, follow the description silently.
+- The total raised covers every round. If no source states it, add up the rounds they mention, each
+  one once, or give the only one. Leave out debt, loans and grants.
 - If sources disagree, trust the most recently published one.
 """.strip()
 
@@ -81,6 +83,12 @@ def _check_market(code: str) -> str:
     if code not in COUNTRIES | REGIONS:
         raise ValueError(f"{code} is neither an ISO 3166-1 alpha-2 country code, EU nor WORLD")
     return code
+
+
+def _check_amount(amount: float | None) -> float | None:
+    if amount is not None and 0 < amount < 1000:
+        raise ValueError("Write the amount in full, such as 6700000 rather than 6.7")
+    return amount
 
 
 def drop_placeholder(text: str | None) -> str | None:
@@ -137,11 +145,17 @@ class Profile(BaseModel):
         description="Latest round, only if a source names it. Having investors is not enough"
     )
     # Bounded, since an absurd amount would not fit in the database.
-    total_raised: float | None = Field(
-        ge=0, le=1e14, allow_inf_nan=False, description="Total raised so far, in currency units"
+    total_raised: Annotated[float | None, AfterValidator(_check_amount)] = Field(
+        ge=0,
+        le=1e14,
+        allow_inf_nan=False,
+        description="Total raised so far, written in full: 6700000 for 6.7 million",
     )
     total_raised_currency: str | None = Field(description="ISO 4217 code, such as USD")
-    last_funded_at: date | None = Field(description="Date of the latest funding round")
+    last_funded_at: date | None = Field(
+        description="Date of the latest funding round. If it is not stated, the date of the "
+        "article that announces the round"
+    )
     revenue_stage: RevenueStage
 
 

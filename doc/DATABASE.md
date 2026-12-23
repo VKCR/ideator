@@ -29,9 +29,9 @@ Two link tables complete the schema: `startup_items` connects startups to the sc
 | `url` | Link to the original page, unique to each item |
 | `content` | The item's text or data as published, without page clutter such as ads or counters |
 | `published_at` | When the item was published, if known, so that the latest information prevails |
-| `updated_at` | When the content was first saved or last changed |
+| `updated_at` | When the content was first saved or last changed, or when an article was linked to a startup later on |
 
-Items are kept permanently. If a page's content has changed when it is scraped again, its row is updated.
+An article that is not about a single company is linked to no startup. Items are kept permanently. If a page's content has changed when it is scraped again, its row is updated.
 
 ### `startups`
 
@@ -42,7 +42,7 @@ Items are kept permanently. If a page's content has changed when it is scraped a
 | Descriptive fields | One column per field in the README, from `hq_country` to `enabler` |
 | `incubator` | Name and batch. Y Combinator batches are always spelled "YC W26", "YC X26" (spring), "YC S26" or "YC F26" |
 | `funding_stage` | Unknown, bootstrapped, pre-seed, seed, Series A, or Series B or later |
-| `total_raised`, `last_funded_at` | Total in euros, and date of the latest known round |
+| `total_raised`, `last_funded_at` | Total in euros, which is the sum of the known rounds if no source states it, and date of the latest known round |
 | `revenue_stage` | Unknown, pre-revenue, post-revenue or profitable |
 | `embedding` | Vector computed from the profile, stored as a binary blob |
 | `embedding_model` | The model that computed it, since vectors from different models can't be compared |

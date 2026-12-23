@@ -215,3 +215,15 @@ def test_embeddings_are_computed_when_missing_or_outdated(
     session.commit()
     write(context)
     assert acme.embedding is None
+
+
+def test_an_amount_given_in_millions_is_refused(
+    session: Session, context: RunContext, models: FakeModels
+) -> None:
+    amounts = iter([6.7, 6_700_000])
+    models.answer = lambda prompt: (
+        PROFILE | {"total_raised": next(amounts), "total_raised_currency": "EUR"}
+    )
+    acme = add_startup(session, "Acme")
+    assert write(context) == "1 profile written"
+    assert acme.total_raised == 6_700_000

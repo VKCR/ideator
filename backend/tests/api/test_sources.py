@@ -11,7 +11,7 @@ def test_list_and_switch(client: TestClient, session: Session) -> None:
     session.add(RawItem(source="yc", url="https://a.test", content="", updated_at=changed_at))
     session.commit()
 
-    [source] = client.get("/sources").json()
+    source = client.get("/sources").json()[0]
     assert (source["name"], source["enabled"], source["item_count"]) == ("yc", True, 1)
     assert datetime.fromisoformat(source["last_change_at"]) == changed_at
 

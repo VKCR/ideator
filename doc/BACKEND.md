@@ -59,20 +59,20 @@ A run interrupted by a crash is marked as failed when the worker restarts. Only 
 ### Ingest
 
 1. Scrape the enabled sources.
-2. Save new and changed items.
+2. Save new and changed items. For a new article, ask a model which company it is about first. An article about no single company is saved without a startup, so that it is not paid for again.
 3. Match them to startups, creating the ones that don't exist yet. Two items are about the same startup if they give the same domain or, when one of them has no domain, the same name.
 4. Regenerate the profile of each startup whose items have changed, several at a time, and save each one as soon as it is ready.
 5. Compute the embeddings that are missing or come from another model than the configured one.
 
-A profile that fails does not stop the run. It is reported, and tried again by the next ingestion.
+A profile or an article that fails does not stop the run. It is reported, and tried again by the next ingestion.
 
 Given a URL, the run covers that page only:
 
 1. Fetch the page and extract its text. Only public web addresses are opened, including after a redirect.
-2. Ask a model which company the page is about. Its website is kept only if the page's address, text or links confirm it.
+2. Ask a model which company the page is about, as for an article. Its website is kept only if the page's address, text or links confirm it.
 3. Save the page, match it to a startup by the rule above, and write that startup's profile and embedding.
 
-A page already scraped by a source is left to that source, and the run is skipped.
+A page already scraped by a source is left to that source, and the run is skipped. The exception is an article in which no company was found: the model looks again.
 
 ### Mine
 
@@ -102,7 +102,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 
 | Plug-in | Receives | Returns |
 |---|---|---|
-| **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business |
+| **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business. An article comes with its links instead of the company |
 | **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
 Each lens declares the parameters it accepts as a Pydantic model, which the API publishes as a JSON Schema, and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.

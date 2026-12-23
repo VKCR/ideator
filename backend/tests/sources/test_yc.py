@@ -52,14 +52,15 @@ def test_fetch(fixtures: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     with make_client(fixtures, ["fall-2026", "summer-2026"]) as client:
         items = list(YCombinator().fetch(client))
 
-    names = [item.company.name for item in items]
+    companies = [item.company for item in items if item.company]
+    names = [company.name for company in companies]
     assert names == ["Tire Swing", "Wingman Law", "Libra Robotics", "Klaus AI"]
     assert [item.active for item in items] == [True, True, True, False]
-    first, second = items[0], items[1]
+    first = items[0]
     assert first.url == "https://www.ycombinator.com/companies/tire-swing"
-    assert first.company.website == "https://gettireswing.com"
+    assert companies[0].website == "https://gettireswing.com"
     assert first.published_at == datetime.fromtimestamp(1740473580, UTC)
-    assert second.company.aliases == ("Haven Law", "Helios Law")
+    assert companies[1].aliases == ("Haven Law", "Helios Law")
     content = json.loads(first.content)
     assert content["batch"] == "Fall 2026"
     assert "affordable housing" in content["long_description"].lower()

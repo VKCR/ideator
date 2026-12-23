@@ -198,6 +198,11 @@ def _extract(url: str, body: str | bytes) -> WebPage:
     )
 
 
+def links_in(url: str, html: str) -> tuple[str, ...]:
+    tree = trafilatura.load_html(html)
+    return () if tree is None else _links(url, tree)
+
+
 def _links(url: str, tree: Any) -> tuple[str, ...]:
     links = dict.fromkeys(_absolute(url, str(link)) for link in tree.xpath("//a/@href"))
     return tuple(link for link in links if link.startswith(("http://", "https://")))

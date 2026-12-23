@@ -4,6 +4,13 @@
 # Number of Y Combinator batches to cover, counting back from the current one.
 batches = 4
 
+[sources.eu_startups]
+# How many days of news to cover.
+days = 90
+
+[sources.alleywatch]
+days = 90
+
 [models]
 # Names from https://openrouter.ai/models.
 profile = "anthropic/claude-haiku-5.5"

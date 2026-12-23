@@ -21,11 +21,14 @@ class Company:
 class ScrapedItem:
     url: str
     content: str
-    company: Company
+    # Nothing when the source doesn't say. A model then finds it from the content and the links.
+    company: Company | None
     published_at: datetime | None = None
     # Whether the company is still in business. If not, the item is saved only if its URL is already
     # known.
     active: bool = True
+    # Where the page leads, to confirm the company's website.
+    links: tuple[str, ...] = ()
 
 
 class Source(Protocol):

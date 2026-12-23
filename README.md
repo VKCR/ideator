@@ -133,7 +133,7 @@ Startups, ideas and assessments link to one another, so you can move from an ide
 
 ## 6. Getting started
 
-This first version includes the Y Combinator source, pasted pages, the geographic arbitrage lens and assessments. The other sources and lenses described above are still to come.
+Ideator currently includes the Y Combinator directory, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage lens and assessments. The other sources and lenses described above are still to come.
 
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 26, [pnpm](https://pnpm.io/) and an [OpenRouter](https://openrouter.ai/) API key.
 
@@ -147,4 +147,4 @@ You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 
    - the dashboard: `pnpm dev` in `frontend/`
 6. Open http://localhost:5173 and launch an ingestion from **Sources**.
 
-The first ingestion covers about 850 startups, takes about 7 minutes and costs about $0.50. A lens run costs about $0.20 for five ideas, and an assessment about $0.25. The models used and the most a run can spend are set in `backend/config.toml`.
+The first ingestion covers about 1,200 startups, takes about 10 minutes and costs about $1. A lens run costs about $0.20 for five ideas, and an assessment about $0.25. The models used, the most a run can spend and how far back each source goes are set in `backend/config.toml`.

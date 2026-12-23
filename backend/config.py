@@ -32,8 +32,14 @@ class YCConfig(_Section):
     batches: PositiveInt
 
 
+class NewsConfig(_Section):
+    days: PositiveInt
+
+
 class SourcesConfig(_Section):
     yc: YCConfig
+    eu_startups: NewsConfig
+    alleywatch: NewsConfig
 
 
 class ModelsConfig(_Section):
