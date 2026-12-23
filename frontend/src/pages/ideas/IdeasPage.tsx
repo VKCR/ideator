@@ -164,7 +164,7 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
             </TableCell>
             <TableCell>{MARKETS[idea.target_market]}</TableCell>
             <TableCell className="max-w-48 whitespace-normal">
-              {idea.inspirations.map((startup, index) => (
+              {idea.inspirations.slice(0, 3).map((startup, index) => (
                 <span key={startup.id}>
                   {index > 0 && ', '}
                   <Link
@@ -175,6 +175,8 @@ function Results({ ideas }: { ideas: IdeaSummary[] }) {
                   </Link>
                 </span>
               ))}
+              {idea.inspirations.length > 3 &&
+                ` and ${idea.inspirations.length - 3} more`}
             </TableCell>
             <TableCell>
               {idea.latest_assessment ? (

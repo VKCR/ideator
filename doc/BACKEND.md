@@ -92,6 +92,14 @@ The vertical swap lens works in the same two steps, with these differences:
 - Startups already in the target market are included, since the customer changes. The market can also be the world.
 - A startup is left out only if it already inspired an idea for the same market and the same requested customer. When a failed run is launched again, its startups can still be used, and only the missing ideas are asked for.
 
+The trend cluster lens works in three steps:
+
+1. Group similar startups by comparing their embeddings, with average-linkage clustering, and without a model. The result is a tree: from the top, any branch that has more than 15 startups or is too varied is split, and groups of fewer than 4 are dropped.
+2. Give a model the groups, up to 1,000 startups in all: the closest to the theme first or, without a theme, the most similar ones. It chooses the best trends, names them and leaves out the startups that don't belong. Each group gives one trend at most.
+3. Write one idea for each trend, from the profiles of all its startups.
+
+When the user has chosen the startups, they form a single trend and the first two steps are left out. A group is used once at least 3 of its startups have inspired an idea together, until one of these changes or most of the group is new or has changed. If a startup has no usable embedding, the run fails and asks for an ingestion, which computes it. When a failed run is launched again, only the missing ideas are asked for.
+
 ### Assess
 
 1. **Research.** Give the idea and target market to a model that searches the web, through OpenRouter's Exa search. It returns notes, and code collects the address, title and an excerpt of every page the searches found.

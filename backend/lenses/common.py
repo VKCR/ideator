@@ -43,6 +43,12 @@ WRITING_RULES = """
 """.strip()
 
 
+# For the lenses that can aim for the whole world.
+WORLD_RULE = (
+    "- For the world, the idea must not depend on the rules of one country. Say where to start."
+)
+
+
 def _sorted_ids(ids: list[int]) -> list[int]:
     return sorted(set(ids))
 
@@ -189,28 +195,39 @@ async def shortlist(context: RunContext, startups: list[Startup], theme: str = "
     ranked = sorted(startups, key=_traction, reverse=True)
     if len(ranked) <= MAX_CANDIDATES or not theme:
         return ranked[:MAX_CANDIDATES]
-    try:
-        [vector] = await context.llm.embed([theme])
-    except CallError as error:
-        logger.warning("Could not compare the startups to the theme: %s", error)
+    direction = await embed_theme(context, theme)
+    if direction is None:
         return ranked[:MAX_CANDIDATES]
-    closeness = similarities(np.asarray(vector, dtype=np.float32), ranked)
+    directions = [get_direction(startup) for startup in ranked]
+    # Those that can't be compared come last.
+    closeness = np.array([-1 if one is None else one @ direction for one in directions])
     kept = sorted(np.argsort(-closeness, kind="stable")[:MAX_CANDIDATES])
     return [ranked[index] for index in kept]
 
 
-def similarities(vector: np.ndarray, startups: list[Startup]) -> np.ndarray:
-    """How close each startup is to a vector, from -1 to 1. Those without an embedding get -1."""
-    model = get_config().embeddings.model
-    result = np.full(len(startups), -1.0)
-    for index, startup in enumerate(startups):
-        if startup.embedding is None or startup.embedding_model != model:
-            continue
-        embedding = np.frombuffer(startup.embedding, dtype=np.float32)
-        length = np.linalg.norm(embedding) * np.linalg.norm(vector)
-        if len(embedding) == len(vector) and length:
-            result[index] = embedding @ vector / length
-    return result
+async def embed_theme(context: RunContext, theme: str) -> np.ndarray | None:
+    """The direction of the theme's embedding, or None if it could not be computed."""
+    try:
+        [vector] = await context.llm.embed([theme])
+    except CallError as error:
+        logger.warning("Could not compare the startups to the theme: %s", error)
+        return None
+    return _normalize(np.asarray(vector, dtype=np.float32))
+
+
+def get_direction(startup: Startup) -> np.ndarray | None:
+    """The direction of the startup's embedding, if the current model computed it.
+
+    The product of two directions says how close they are, from -1 to 1.
+    """
+    if startup.embedding is None or startup.embedding_model != get_config().embeddings.model:
+        return None
+    return _normalize(np.frombuffer(startup.embedding, dtype=np.float32))
+
+
+def _normalize(vector: np.ndarray) -> np.ndarray | None:
+    length = np.linalg.norm(vector)
+    return vector / length if length else None
 
 
 def _traction(startup: Startup) -> tuple[bool, bool, int, int]:

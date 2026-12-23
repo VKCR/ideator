@@ -71,7 +71,7 @@ A **lens** is a named, self-contained strategy. Each lens has its own input para
 | **Vertical swap** | Keeps the problem and business model but applies them to a different customer segment or industry. | "X's workflow tool, for notaries" |
 | **Enabler swap** | Starts from an enabler specific to the target market (new regulation, public data release, subsidy scheme) and looks for profiles whose model fits it. | A US model that only becomes possible in France after a new mandate |
 | **Unbundle / rebundle** | Pulls one feature out of a large product to stand alone, or combines several point solutions into one. | One module of a large horizontal suite, sold separately |
-| **Trend cluster** | Groups profiles that share a problem, model or enabler and that raised funding around the same time, then names the underlying trend. | "Five vertical AI-agent companies for back-office tasks raised in Q3" |
+| **Trend cluster** | Groups similar profiles that share a problem, model or enabler, names the underlying trend and proposes what these startups leave open. | "Six startups automate customs brokerage: a tool for the importers who switch between brokers" |
 
 Every idea has these fields:
 
@@ -133,7 +133,7 @@ Startups, ideas and assessments link to one another, so you can move from an ide
 
 ## 6. Getting started
 
-Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage and vertical swap lenses, and assessments. The other sources and lenses described above are still to come.
+Ideator currently includes the directories of Y Combinator, a16z speedrun and Antler, funding news from EU-Startups and AlleyWatch, pasted pages, the geographic arbitrage, vertical swap and trend cluster lenses, and assessments. The other sources and lenses described above are still to come.
 
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 26, [pnpm](https://pnpm.io/) and an [OpenRouter](https://openrouter.ai/) API key.
 

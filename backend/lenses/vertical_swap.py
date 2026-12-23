@@ -13,6 +13,7 @@ from lenses.common import (
     DEFAULT_COUNT,
     MARKET_NAMES,
     MAX_COUNT,
+    WORLD_RULE,
     WRITING_RULES,
     Brief,
     ShortText,
@@ -56,7 +57,7 @@ business model, for another customer.
 - Adapt it for real: what this customer does all day, its documents, rules, software, budget and
   buying habits. The original with another word for the customer is not an idea.
 - Say what stays the same as the original, and why it was not made for this customer.
-- For the world, the idea must not depend on the rules of one country. Say where to start.
+{WORLD_RULE}
 {WRITING_RULES}
 """.strip()
 

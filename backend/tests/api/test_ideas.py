@@ -54,7 +54,11 @@ def test_a_startup_lists_the_ideas_it_inspired(client: TestClient) -> None:
 
 def test_lenses(client: TestClient) -> None:
     lenses = client.get("/lenses").json()
-    assert [lens["name"] for lens in lenses] == ["geographic_arbitrage", "vertical_swap"]
+    assert [lens["name"] for lens in lenses] == [
+        "geographic_arbitrage",
+        "vertical_swap",
+        "trend_cluster",
+    ]
     lens = lenses[0]
     assert lens["parameters"]["properties"]["target_market"]["enum"] == ["france", "eu"]
     assert lens["parameters"]["properties"]["startups"]["format"] == "startups"
