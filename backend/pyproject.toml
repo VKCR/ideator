@@ -12,7 +12,6 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-ai-slim[openai,openrouter]>=2.84.0",
     "python-dotenv>=1.2.4",
-    "scikit-learn>=1.10.0",
     "sqlalchemy>=2.1.10",
     "trafilatura>=2.4.0",
     "uvicorn[standard]>=0.58.0",

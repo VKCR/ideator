@@ -27,7 +27,7 @@ model = "baai/bge-m3"
 dollars_per_million_tokens = 0.01
 
 [web_search]
-# For each assessment and each enabler swap run. A search costs about $0.007, plus what the model pays to read the results.
+# For each assessment. A search costs about $0.007, plus what the model pays to read the results.
 max_searches = 12
 results_per_search = 5
 characters_per_result = 2000
@@ -36,7 +36,7 @@ characters_per_result = 2000
 # The most a run can spend on models, in US dollars. Calls already under way when a run reaches its
 # cap are allowed to finish.
 ingest = 3.0
-mine = 2.0
+mine = 5.0
 assess = 1.0
 
 [euro_rates]

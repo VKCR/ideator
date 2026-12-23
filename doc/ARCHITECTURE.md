@@ -70,7 +70,7 @@ A configuration file holds the settings, such as the model used for each task, t
 | Scraping | httpx and trafilatura, with feedparser for the funding news feeds |
 | LLM | Pydantic AI through OpenRouter |
 | Web search | OpenRouter's built-in web search |
-| Embeddings and clustering | NumPy, and scikit-learn for the trend cluster lens |
+| Embeddings | NumPy |
 | Tooling | uv, ruff, Pyright and pytest for Python; pnpm, Prettier, Oxlint and Vitest for the frontend |
 
 ---

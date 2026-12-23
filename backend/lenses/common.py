@@ -1,17 +1,23 @@
 """What the lenses share: finding startups, comparing them and writing ideas."""
 
 import logging
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Self
 
 import numpy as np
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from actions.base import RunContext
-from citations import CitedPage
 from config import get_config
 from db.models import FundingStage, Idea, Market, RevenueStage, Startup
 from errors import RunError
@@ -20,10 +26,12 @@ from llm import CallError, for_each
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_COUNT = 5
-MAX_COUNT = 10
+DEFAULT_COUNT = 10
+MAX_COUNT = 50
 # How many startups a model compares, to limit the cost of a run.
 MAX_CANDIDATES = 1000
+# How many startups match a description.
+MAX_MATCHES = 200
 
 MARKET_NAMES = {
     Market.FRANCE: "France",
@@ -74,6 +82,33 @@ ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=3
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
+class LensParams(BaseModel):
+    """What every lens starts from: chosen startups, a description, or the most promising ones."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    startups: StartupIds = Field(
+        default=[],
+        title="Startups",
+        description="The startups to start from. By default, the most promising ones are used.",
+        json_schema_extra={"format": "startups"},
+    )
+    theme: ShortText = Field(
+        default="",
+        title="Kind of startups",
+        description="Describe them in your own words, such as “tools for restaurants”. Leave empty "
+        "for the most promising ones.",
+        json_schema_extra={"hidden_with_startups": True},
+    )
+    count: int = Field(default=DEFAULT_COUNT, ge=1, le=MAX_COUNT, title="Number of ideas")
+
+    @model_validator(mode="after")
+    def _check_start(self) -> Self:
+        if self.startups and self.theme:
+            raise ValueError("Choose startups or describe them, not both")
+        return self
+
+
 class Draft(BaseModel):
     """An idea for a new company in the target market."""
 
@@ -99,59 +134,57 @@ class Pool:
     startups: list[Startup]
     # Why some of those that the user chose can't be used.
     left_out: list[str]
-    # How many were left out because they already inspired an idea.
-    used: int = 0
+    # How many ideas to write.
+    count: int
 
-    def note(self, missing: str = "") -> str:
-        """What to tell the user, including what no startup fits, if so."""
-        notes = []
-        if missing:
-            notes.append(f"No {'other ' if self.used else ''}startup fits this {missing}")
-        if self.left_out:
-            notes.append(f"Left out: {', '.join(self.left_out)}")
-        return ". ".join(notes)
+    def note(self, nothing_found: str = "") -> str:
+        """What to tell the user, including that nothing was found, if so."""
+        return ". ".join(filter(None, [nothing_found, _explain(self.left_out)]))
+
+
+def _explain(left_out: list[str]) -> str:
+    return f"Left out: {', '.join(left_out)}" if left_out else ""
 
 
 def find_pool(
     context: RunContext,
     lens: str,
-    params: BaseModel,
+    params: LensParams,
     force: bool,
+    earlier: dict[int, list[Idea]],
     *,
-    ids: Collection[int],
-    used: dict[int, list[Idea]],
-    used_for: str = "this market",
+    once: bool = False,
     refuse: Callable[[Startup], str | None] = lambda _: None,
 ) -> Pool | Skipped:
-    """The startups in business that the lens accepts and, unless forced, has not used yet.
+    """The startups in business that the lens accepts, and how many ideas to draw from them.
 
-    `ids` are those that the user chose, if any, `used` gives the ideas that make a startup already
-    used, `used_for` says for what, and `refuse` says why the lens can't use one.
+    `earlier` holds the ideas already drawn from each startup. With `once`, a startup that inspired
+    one is left out until it changes, unless forced. `refuse` says why the lens can't use a startup.
     """
-    candidates, left_out = _find_startups(context, ids, refuse)
+    candidates, left_out = _find_startups(context, params.startups, refuse)
     if not candidates:
         if left_out:
             raise RunError(f"None of these startups can be used: {', '.join(left_out)}")
         raise RunError("There is no startup to draw ideas from. Launch an ingestion first")
     if force:
-        return Pool(candidates, left_out)
+        return Pool(candidates, left_out, params.count)
     if nothing_changed(context, lens, params, candidates):
         return Skipped("No startup has changed since the last run with these parameters")
-    fresh = [startup for startup in candidates if not is_used(startup, used.get(startup.id))]
-    if not fresh:
-        return skip_used(used_for, left_out)
-    if ids:
-        left_out += [
-            f"{startup.name} (already used)" for startup in candidates if startup not in fresh
-        ]
-    return Pool(fresh, left_out, len(candidates) - len(fresh))
-
-
-def skip_used(used_for: str, left_out: list[str]) -> Skipped:
-    reason = f"These startups have already inspired ideas for {used_for}"
-    if left_out:
-        reason += f". Left out: {', '.join(left_out)}"
-    return Skipped(reason)
+    if once:
+        used = {one.id for one in candidates if is_used(one, earlier.get(one.id))}
+        refused = list(left_out)
+        if params.startups:
+            left_out += [f"{one.name} (already used)" for one in candidates if one.id in used]
+        candidates = [startup for startup in candidates if startup.id not in used]
+        if not candidates:
+            reason = "These startups have already inspired ideas for this market"
+            # Those already used go without saying.
+            return Skipped(". ".join(filter(None, [reason, _explain(refused)])))
+    # Launching a failed run again only gives the ideas that are missing.
+    count = params.count - len(_find_written(context, lens, params, earlier))
+    if count < 1:
+        return Skipped("The ideas asked for have already been written")
+    return Pool(candidates, left_out, count)
 
 
 def _find_startups(
@@ -195,8 +228,8 @@ def find_earlier_ideas(context: RunContext, lens: str, market: Market) -> dict[i
     return by_startup
 
 
-def find_written(
-    context: RunContext, lens: str, params: BaseModel, earlier: dict[int, list[Idea]]
+def _find_written(
+    context: RunContext, lens: str, params: LensParams, earlier: dict[int, list[Idea]]
 ) -> list[Idea]:
     """The ideas already written by failed runs with the same parameters, among the earlier ones.
 
@@ -204,11 +237,10 @@ def find_written(
     of its startups changes.
     """
     failed = find_failed_runs(context, lens, params)
-    ideas = {idea.id: idea for ideas in earlier.values() for idea in ideas if idea.run_id in failed}
     return [
         idea
-        for idea in ideas.values()
-        if all(is_used(startup, [idea]) for startup in idea.inspirations)
+        for idea in distinct(earlier)
+        if idea.run_id in failed and all(is_used(one, [idea]) for one in idea.inspirations)
     ]
 
 
@@ -223,26 +255,24 @@ def is_used(startup: Startup, ideas: list[Idea] | None) -> bool:
 async def shortlist(context: RunContext, startups: list[Startup], theme: str = "") -> list[Startup]:
     """The startups to compare, those with the most traction first.
 
-    When there are too many, the closest to the theme are kept or, without one, those with the most
-    traction.
+    With a theme, they are those whose profile is the closest to it.
     """
     ranked = rank_by_traction(startups)
-    if len(ranked) <= MAX_CANDIDATES or not theme:
-        return ranked[:MAX_CANDIDATES]
-    [direction] = await embed_texts(context, [theme])
-    return find_closest(ranked, direction, MAX_CANDIDATES)
+    if theme:
+        [direction] = await embed_texts(context, [theme])
+        if direction is not None:
+            return find_closest(ranked, direction, MAX_MATCHES)
+    return ranked[:MAX_CANDIDATES]
 
 
 def rank_by_traction(startups: list[Startup]) -> list[Startup]:
     return sorted(startups, key=_traction, reverse=True)
 
 
-def find_closest(
-    startups: list[Startup], direction: np.ndarray | None, count: int
-) -> list[Startup]:
-    """The startups closest to a direction, in the order given, or the first ones without one."""
-    if direction is None or len(startups) <= count:
-        return startups[:count]
+def find_closest(startups: list[Startup], direction: np.ndarray, count: int) -> list[Startup]:
+    """The startups closest to a direction, in the order given."""
+    if len(startups) <= count:
+        return startups
     directions = [get_direction(startup) for startup in startups]
     # Those that can't be compared come last.
     closeness = np.array([-1 if one is None else one @ direction for one in directions])
@@ -300,9 +330,10 @@ def summarize(startup: Startup) -> str:
     return " | ".join(fact for fact in facts if fact)
 
 
-def list_startups(startups: list[Startup]) -> str:
-    """The startups as a numbered list, starting from 1."""
-    lines = [f"{number}. {summarize(startup)}" for number, startup in enumerate(startups, 1)]
+def list_startups(startups: list[Startup], full: bool = False) -> str:
+    """The startups as a numbered list, starting from 1, in one line each or with their profile."""
+    show = describe if full else summarize
+    lines = [f"{number}. {show(startup)}" for number, startup in enumerate(startups, 1)]
     return "\n".join(["<startups>", *lines, "</startups>"])
 
 
@@ -323,6 +354,49 @@ def describe(startup: Startup) -> str:
     return "\n".join([f"<startup name={startup.name!r}>", *lines, "</startup>"])
 
 
+async def choose[T: BaseModel](
+    context: RunContext,
+    params: LensParams,
+    startups: list[Startup],
+    answer: type[T],
+    instructions: str,
+    request: str,
+    *,
+    market: Market | None = None,
+    earlier: Iterable[Idea] = (),
+    full_below: int = 0,
+) -> tuple[list[Startup], T]:
+    """Ask a model what to write about. Returns the startups it saw, in order, and its answer.
+
+    It sees the full profile of the startups when there are at most `full_below`.
+    """
+    listed = await shortlist(context, startups, params.theme)
+    context.report(0.05, f"Comparing {len(listed)} startups")
+    lines = [f"Target market: {MARKET_NAMES[market]}"] if market else []
+    if params.theme:
+        lines.append(f"Theme: {params.theme}")
+    lines += [request, "", list_startups(listed, len(listed) <= full_below)]
+    shown = {startup.id for startup in listed}
+    known = [
+        f"- {idea.title} ({', '.join(startup.name for startup in idea.inspirations)})"
+        for idea in earlier
+        if any(startup.id in shown for startup in idea.inspirations)
+    ]
+    if known:
+        lines += ["", "Earlier ideas, not to repeat:", *known]
+    try:
+        return listed, await context.llm.generate(
+            get_config().models.mine, answer, instructions, "\n".join(lines)
+        )
+    except CallError as error:
+        raise RunError(f"Could not compare the startups: {error}") from error
+
+
+def distinct(earlier: dict[int, list[Idea]]) -> list[Idea]:
+    """The ideas of all startups, once each."""
+    return list({idea.id: idea for ideas in earlier.values() for idea in ideas}.values())
+
+
 @dataclass(frozen=True)
 class Brief:
     """An idea to write."""
@@ -333,12 +407,14 @@ class Brief:
     inspirations: tuple[int, ...]
     # The ideas already drawn from the same startups.
     earlier: tuple[Idea, ...] = ()
-    # The web pages that the idea relies on.
-    sources: tuple[CitedPage, ...] = ()
 
 
 async def write_ideas(
-    context: RunContext, market: Market, instructions: str, briefs: list[Brief]
+    context: RunContext,
+    market: Market | None,
+    instructions: str,
+    briefs: list[Brief],
+    draft: type[BaseModel] = Draft,
 ) -> Mined:
     """Write one idea for each brief, several at a time. The run's progress goes from 0.3 to 1."""
     mined = Mined()
@@ -348,23 +424,23 @@ async def write_ideas(
 
     async def write(brief: Brief) -> None:
         nonlocal done
-        prompt = f"Target market: {MARKET_NAMES[market]}\n\n{brief.prompt}"
+        prompt = f"Target market: {MARKET_NAMES[market]}\n\n" if market else ""
+        prompt += brief.prompt
         if brief.earlier:
             titles = "\n".join(f"- {idea.title}: {idea.pitch}" for idea in brief.earlier)
             prompt += f"\n\nPropose something clearly different from these earlier ideas:\n{titles}"
         try:
-            draft = await context.llm.generate(
-                get_config().models.mine, Draft, instructions, prompt
+            written = await context.llm.generate(
+                get_config().models.mine, draft, instructions, prompt
             )
         except CallError as error:
             mined.failures.append(f"{brief.name}: {error}")
         else:
             mined.ideas.append(
                 NewIdea(
-                    **draft.model_dump(),
-                    target_market=market,
+                    **written.model_dump(),
+                    target_market=market or Market.WORLD,
                     inspirations=brief.inspirations,
-                    sources=brief.sources,
                 )
             )
         done += 1

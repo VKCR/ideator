@@ -80,42 +80,21 @@ A page already scraped by a source is left to that source, and the run is skippe
 1. Call the lens with its parameters and the force option.
 2. Save the ideas it returns, linked to the startups that inspired them, or mark the run as skipped. If the lens stops before the end, for example at its spending cap, the ideas it already wrote are still saved. The run is then marked as failed, as it is when an idea could not be written, so that the same run can be launched again.
 
-The geographic arbitrage lens works in two steps:
+Every lens accepts the same parameters, declared in `lenses/common.py`: the startups chosen by the user or a theme that describes them, but not both, and the number of ideas. All but trend cluster add a target market. They then work in two steps:
 
-1. Give a model a one-line summary of each startup that is neither based in the target market nor serving it, and ask for the best ones to bring there. At most 1,000 are compared: the closest to the theme by embedding or, without a theme, those with the most traction. A pre-seed round does not count as traction, since some directories give one to nearly every company. Between startups with the same traction, those with the most complete profile come first. This step is left out when the user has chosen the startups, unless a theme or a smaller number of ideas is given.
-2. Write one idea for each startup chosen.
+1. **Choose.** Give a model a one-line summary of each startup, and ask what to write about. With a theme, it sees the 200 startups whose embedding is the closest. Otherwise it sees those the user chose, or all of them, up to the 1,000 with the most traction. A pre-seed round does not count as traction, since some directories give one to nearly every company. Between startups with the same traction, those with the most complete profile come first.
+2. **Write.** Write each idea with a separate call, from the full profile of its startups.
 
-Startups that already inspired an idea for this market are left out until their profile changes. A forced run includes them, and gives the model the earlier ideas so that it proposes something different.
+| Lens | What the model chooses | What the ideas are written from |
+|---|---|---|
+| Trend cluster | Trends, each with 3 to 50 startups. A startup can belong to several | Up to 30 of the trend's startups. All of them are linked to the idea |
+| Geographic arbitrage | Startups absent from the target market. This step is left out if the user chose no more startups than the ideas asked for | The startup |
+| Vertical swap | At least twice as many verticals as ideas, each rated on pain, budget and reach. The best rated are kept and, between equals, those from different startups | The startup and the verticals it was preferred to |
+| Reconfigure | Pieces to combine, from one or more startups. With 60 startups or fewer, the model sees their full profiles | The startups and up to 15,000 characters of the pages about them |
 
-The vertical swap lens works in the same two steps, with these differences:
+A trend is stored like any idea, with "Not applicable" in the fields that only make sense for a company, and the world as its market.
 
-- The model chooses pairs of a startup and a new customer, even when the user has chosen the startups. One startup can give several ideas.
-- Startups already in the target market are included, since the customer changes. The market can also be the world.
-- A startup is left out only if it already inspired an idea for the same market and the same requested customer. When a failed run is launched again, its startups can still be used, and only the missing ideas are asked for.
-
-The trend cluster lens works in three steps:
-
-1. Group similar startups by comparing their embeddings, with average-linkage clustering, and without a model. The result is a tree: from the top, any branch that has more than 15 startups or is too varied is split, and groups of fewer than 4 are dropped.
-2. Give a model the groups, up to 1,000 startups in all: the closest to the theme first or, without a theme, the most similar ones. It chooses the best trends, names them and leaves out the startups that don't belong. Each group gives one trend at most.
-3. Write one idea for each trend, from the profiles of all its startups.
-
-When the user has chosen the startups, they form a single trend and the first two steps are left out. A group is used once at least 3 of its startups have inspired an idea together, until one of these changes or most of the group is new or has changed. If a startup has no usable embedding, the run fails and asks for an ingestion, which computes it. When a failed run is launched again, only the missing ideas are asked for.
-
-The enabler swap lens works in four steps:
-
-1. Give a model the target market, the date and the theme, and let it search the web for what recently became possible or necessary there: laws, public data, subsidies. It is told the enablers of the earlier ideas, to look for others.
-2. From its notes and the numbered pages found, list the enablers. As in an assessment, each one must cite its pages by their number, and an unknown number is refused.
-3. For each enabler, take the 60 startups absent from the market whose embedding is the closest, and ask a model for the best pairs of an enabler and a startup. Each enabler is used once.
-4. Write one idea for each pair, from the pages cited and the startup's profile. The idea keeps the title and address of these pages.
-
-When a failed run is launched again, only the missing ideas are asked for, from a new research.
-
-The unbundle / rebundle lens works in one of two directions:
-
-- **Unbundle.** A model chooses startups whose product does several jobs, from their one-line summaries. Each one then gives an idea, written from its profile and up to 15,000 characters of the pages about it, since only these list what the product does in detail.
-- **Rebundle.** A model chooses groups of 2 to 4 startups that sell different things to the same customer. Each group gives an idea, written from their profiles.
-
-When the user has chosen the startups, the choice is left out: each one is unbundled, or all of them are combined into a single idea. A startup is used once for each market and direction until its profile changes, except in combinations chosen by the user. When a failed run is launched again, only the missing ideas are asked for.
+A startup gives a single geographic arbitrage idea for each market until its profile changes. The other lenses can use a startup again, and tell the model the earlier ideas so that it doesn't repeat them. In every lens, a forced run uses all startups, and launching a failed run again only asks for the missing ideas.
 
 ### Assess
 
@@ -134,7 +113,7 @@ Sources and lenses are Python classes, listed in a registry by name.
 | Plug-in | Receives | Returns |
 |---|---|---|
 | **Source** | An HTTP client | Scraped items, each with its URL, content, publication date, the name and website of the company, and whether it is still in business. An article comes with its links instead of the company |
-| **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it and any web pages it relies on, or "skipped" |
+| **Lens** | Its own parameters and the force option | Ideas, each with the startups that inspired it, or "skipped" |
 
 Each lens declares the parameters it accepts as a Pydantic model, which the API publishes as a JSON Schema, and reads the profiles it needs from the database. Unless forced, it returns "skipped" if none of these profiles has been updated since its last successful run with the same parameters.
 

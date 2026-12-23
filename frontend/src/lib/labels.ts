@@ -61,13 +61,6 @@ export const MARKETS: Record<Market, string> = {
   world: 'World',
 }
 
-/** The choices that lenses offer in their parameters. */
-export const LENS_CHOICES: Record<string, string> = {
-  ...MARKETS,
-  unbundle: 'Unbundle',
-  rebundle: 'Rebundle',
-}
-
 export const ASSESSMENT_SORTS: Record<AssessmentSort, string> = {
   newest: 'Newest',
   verdict: 'Best verdict',

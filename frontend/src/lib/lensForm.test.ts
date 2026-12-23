@@ -15,17 +15,21 @@ const schema = {
       default: [],
       format: 'startups',
       items: { type: 'integer' },
-      maxItems: 10,
       title: 'Startups',
       type: 'array',
     },
-    theme: { default: '', maxLength: 300, title: 'Theme', type: 'string' },
-    count: {
-      anyOf: [{ type: 'integer', minimum: 1, maximum: 10 }, { type: 'null' }],
-      default: null,
-      description: 'By default, 5',
-      title: 'Number of ideas',
+    theme: {
+      default: '',
+      maxLength: 300,
+      title: 'Kind of startups',
+      type: 'string',
       hidden_with_startups: true,
+    },
+    count: {
+      anyOf: [{ type: 'integer', minimum: 1, maximum: 50 }, { type: 'null' }],
+      default: null,
+      description: 'Any number',
+      title: 'Number of ideas',
     },
   },
 }
@@ -39,23 +43,23 @@ it('reads the fields that a lens declares', () => {
       options: ['france', 'eu'],
       initial: 'france',
     },
-    { name: 'startups', label: 'Startups', kind: 'startups', max: 10 },
+    { name: 'startups', label: 'Startups', kind: 'startups' },
     {
       name: 'theme',
-      label: 'Theme',
+      label: 'Kind of startups',
       kind: 'text',
       maxLength: 300,
       initial: '',
+      hiddenWithStartups: true,
     },
     {
       name: 'count',
       label: 'Number of ideas',
-      description: 'By default, 5',
+      description: 'Any number',
       kind: 'number',
       min: 1,
-      max: 10,
+      max: 50,
       initial: '',
-      hiddenWithStartups: true,
     },
   ])
 })
@@ -88,5 +92,5 @@ it('hides the fields that chosen startups make useless', () => {
   const names = (hasStartups: boolean) =>
     visibleFields(fields, hasStartups).map(({ name }) => name)
   expect(names(false)).toEqual(['target_market', 'startups', 'theme', 'count'])
-  expect(names(true)).toEqual(['target_market', 'startups', 'theme'])
+  expect(names(true)).toEqual(['target_market', 'startups', 'count'])
 })

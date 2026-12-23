@@ -28,7 +28,7 @@ Routes are handled by React Router.
 | `/startups` | Startup cards, with search and filters | Mine |
 | `/startups/:id` | Full profile, the pages it was built from and the ideas it inspired | – |
 | `/ideas` | Ideas, with search and filters | Assess |
-| `/ideas/:id` | Pitch, breakdown, sources, inspirations and assessments | Assess |
+| `/ideas/:id` | Pitch, breakdown, inspirations and assessments | Assess |
 | `/assessments` | Assessments, with search and filters | – |
 | `/assessments/:id` | Full report | – |
 | `/runs` | Current and past runs | – |
@@ -48,7 +48,7 @@ Routes are handled by React Router.
 
 Each action has a launch form, which opens from the pages listed above.
 
-The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option. The startups ticked in the list are passed to the lens. A lens can mark a parameter as hidden when startups are ticked, as geographic arbitrage does for the number of ideas. The choices a lens offers, such as a market or a direction, get their labels from `lib/labels.ts`.
+The Mine form starts with the choice of a lens, then shows the parameters that lens declares and the force option. The startups ticked in the list are passed to the lens. A lens can mark a parameter as hidden when startups are ticked, as the lenses do for the description of the startups. The choices a lens offers, such as a market, get their labels from `lib/labels.ts`.
 
 Once a run is launched, the app polls the API until it finishes, then refreshes the data it affects. If a lens run is skipped, the app says so and offers to force it. An indicator in the navigation shows the current run and its progress on every page.
 

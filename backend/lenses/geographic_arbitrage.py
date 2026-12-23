@@ -2,30 +2,23 @@
 
 from typing import ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from actions.base import RunContext
-from config import get_config
-from db.models import Market, Startup
+from db.models import Market
 from errors import RunError
 from lenses.base import Mined, Skipped
 from lenses.common import (
-    DEFAULT_COUNT,
-    MARKET_NAMES,
-    MAX_COUNT,
     WRITING_RULES,
     Brief,
-    ShortText,
-    StartupIds,
+    LensParams,
+    choose,
     describe,
     find_earlier_ideas,
     find_pool,
-    list_startups,
     refuse_present,
-    shortlist,
     write_ideas,
 )
-from llm import CallError
 
 SELECT_INSTRUCTIONS = """
 You help an entrepreneur find startups that work abroad and whose model could be brought to a target
@@ -52,37 +45,11 @@ You turn a startup that works abroad into an idea for a new company in a target 
 """.strip()
 
 
-class Params(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
+class Params(LensParams):
+    # Spelled out, since the form can't follow a reference to another schema.
     target_market: Literal[Market.FRANCE, Market.EU] = Field(
         default=Market.FRANCE, title="Target market"
     )
-    startups: StartupIds = Field(
-        default=[],
-        max_length=MAX_COUNT,
-        title="Startups",
-        description="The startups to start from. By default, the most promising ones are chosen.",
-        json_schema_extra={"format": "startups"},
-    )
-    theme: ShortText = Field(
-        default="",
-        title="Theme",
-        description="Only look at startups about this, such as “tools for accountants”.",
-    )
-    count: int | None = Field(
-        default=None,
-        ge=1,
-        le=MAX_COUNT,
-        title="Number of ideas",
-        description=f"By default, {DEFAULT_COUNT}.",
-        # Startups chosen by the user give at most one idea each.
-        json_schema_extra={"hidden_with_startups": True},
-    )
-
-    @property
-    def wanted(self) -> int:
-        return self.count or len(self.startups) or DEFAULT_COUNT
 
 
 class Selection(BaseModel):
@@ -107,14 +74,29 @@ class GeographicArbitrage:
             self.name,
             params,
             force,
-            ids=params.startups,
-            used=earlier,
+            earlier,
+            once=True,
             refuse=lambda startup: refuse_present(startup, market),
         )
         if isinstance(pool, Skipped):
             return pool
 
-        chosen = await _choose(context, params, pool.startups)
+        chosen = pool.startups
+        # There is nothing to choose when the user already did.
+        if not params.startups or len(chosen) > pool.count:
+            listed, selection = await choose(
+                context,
+                params,
+                pool.startups,
+                Selection,
+                SELECT_INSTRUCTIONS,
+                f"Number of startups to choose: {pool.count}",
+                market=market,
+            )
+            numbers = dict.fromkeys(n for n in selection.numbers if 1 <= n <= len(listed))
+            if selection.numbers and not numbers:
+                raise RunError("Could not choose the startups: the model chose none from the list")
+            chosen = [listed[number - 1] for number in numbers][: pool.count]
         briefs = [
             Brief(
                 startup.name,
@@ -125,27 +107,5 @@ class GeographicArbitrage:
             for startup in chosen
         ]
         mined = await write_ideas(context, market, WRITE_INSTRUCTIONS, briefs)
-        missing = "theme" if params.theme else "market"
-        mined.note = pool.note("" if chosen else missing)
+        mined.note = pool.note("" if chosen else "No startup fits")
         return mined
-
-
-async def _choose(context: RunContext, params: Params, candidates: list[Startup]) -> list[Startup]:
-    if params.startups and not params.theme and len(candidates) <= params.wanted:
-        return candidates
-    listed = await shortlist(context, candidates, params.theme)
-    context.report(0.05, f"Comparing {len(listed)} startups")
-    prompt = f"Target market: {MARKET_NAMES[params.target_market]}\n"
-    if params.theme:
-        prompt += f"Theme: {params.theme}\n"
-    prompt += f"Number of startups to choose: {params.wanted}\n\n{list_startups(listed)}"
-    try:
-        selection = await context.llm.generate(
-            get_config().models.mine, Selection, SELECT_INSTRUCTIONS, prompt
-        )
-    except CallError as error:
-        raise RunError(f"Could not choose the startups: {error}") from error
-    numbers = dict.fromkeys(number for number in selection.numbers if 1 <= number <= len(listed))
-    if selection.numbers and not numbers:
-        raise RunError("Could not choose the startups: the model chose none from the list")
-    return [listed[number - 1] for number in numbers][: params.wanted]

@@ -64,7 +64,6 @@ def run(context: RunContext, params: dict[str, Any]) -> Outcome:
 def _to_row(context: RunContext, lens: str, idea: NewIdea) -> Idea:
     values = vars(idea) | {
         "inspirations": [context.session.get_one(Startup, id) for id in idea.inspirations],
-        "sources": [page.model_dump() for page in idea.sources],
     }
     return Idea(run=context.run, lens=lens, **values)
 

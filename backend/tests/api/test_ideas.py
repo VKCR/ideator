@@ -47,14 +47,6 @@ def test_detail(client: TestClient) -> None:
     assert client.get("/ideas/99").status_code == 404
 
 
-def test_the_sources_of_an_idea(client: TestClient, session: Session) -> None:
-    assert client.get("/ideas/1").json()["sources"] == []
-    page = {"number": 1, "title": "The law", "url": "https://gov.example/law"}
-    session.get_one(Idea, 1).sources = [page]
-    session.commit()
-    assert client.get("/ideas/1").json()["sources"] == [page]
-
-
 def test_a_startup_lists_the_ideas_it_inspired(client: TestClient) -> None:
     ideas = client.get("/startups/1").json()["ideas"]
     assert [idea["title"] for idea in ideas] == ["Billing for plumbers", "Émargement for notaries"]
@@ -63,16 +55,15 @@ def test_a_startup_lists_the_ideas_it_inspired(client: TestClient) -> None:
 def test_lenses(client: TestClient) -> None:
     lenses = client.get("/lenses").json()
     assert [lens["name"] for lens in lenses] == [
+        "trend_cluster",
         "geographic_arbitrage",
         "vertical_swap",
-        "trend_cluster",
-        "enabler_swap",
-        "bundle",
+        "reconfigure",
     ]
-    lens = lenses[0]
-    assert lens["parameters"]["properties"]["target_market"]["enum"] == ["france", "eu"]
-    assert lens["parameters"]["properties"]["startups"]["format"] == "startups"
-    assert lens["parameters"]["properties"]["count"]["hidden_with_startups"] is True
+    parameters = lenses[1]["parameters"]["properties"]
+    assert parameters["target_market"]["enum"] == ["france", "eu"]
+    assert parameters["startups"]["format"] == "startups"
+    assert parameters["theme"]["hidden_with_startups"] is True
 
 
 def test_launching_a_lens(client: TestClient) -> None:
@@ -81,7 +72,7 @@ def test_launching_a_lens(client: TestClient) -> None:
     assert response.status_code == 201
     assert response.json()["params"] == {
         "lens": "geographic_arbitrage",
-        "params": {"target_market": "france", "startups": [], "theme": ""},
+        "params": {"startups": [], "theme": "", "count": 10, "target_market": "france"},
         "force": False,
     }
     # The same run, written differently.

@@ -157,9 +157,11 @@ def test_a_theme_that_only_fits_a_startup_already_used(
     acme, globex = add("Acme"), add("Globex")
     save(session, acme)
     choices.clear()
-    assert mine(theme="law").note == "No other startup fits this theme"
-    assert mine(theme="law", startups=[acme.id, globex.id]).note == (
-        "No other startup fits this theme. Left out: Acme (already used)"
+    assert mine(theme="law").note == "No startup fits"
+    # Two startups for one idea leave a choice to make.
+    initech = add("Initech")
+    assert mine(startups=[acme.id, globex.id, initech.id], count=1).note == (
+        "No startup fits. Left out: Acme (already used)"
     )
 
 
@@ -190,7 +192,7 @@ def test_the_model_gets_the_theme_and_the_traction(
     add("Acme")
     add("Globex", revenue_stage=RevenueStage.POST_REVENUE, funding_stage=FundingStage.SERIES_A)
     choices.clear()
-    assert mine(theme=" law ") == Mined(note="No startup fits this theme")
+    assert mine(theme=" law ") == Mined(note="No startup fits")
     [prompt] = models.prompts
     assert "Theme: law\n" in prompt
     assert prompt.index("1. Globex | post-revenue | series a") < prompt.index("2. Acme")
@@ -273,7 +275,7 @@ def test_a_failed_idea_does_not_lose_the_others(add, mine, models: FakeModels) -
 
 def test_reaching_the_cap_keeps_the_ideas_already_paid_for(add, mine, models: FakeModels) -> None:
     ids = [add(f"Startup {n}").id for n in range(10)]
-    models.cost = 1
+    models.cost = 2
     result = mine(startups=ids)
     assert 0 < len(result.ideas) < 10
     assert "spending cap" in str(result.error)
@@ -284,8 +286,8 @@ def test_reaching_the_cap_keeps_the_ideas_already_paid_for(add, mine, models: Fa
     [
         {"target_market": "world"},
         {"count": 0},
-        {"count": 11},
-        {"startups": list(range(1, 12))},
+        {"count": 51},
+        {"startups": [1], "theme": "law"},
         {"unknown": 1},
     ],
 )
@@ -295,6 +297,6 @@ def test_invalid_parameters(values: dict) -> None:
 
 
 def test_the_same_parameters_are_stored_in_the_same_way() -> None:
-    one = Params.model_validate({"startups": [2, 1, 2], "theme": " law "})
-    two = Params.model_validate({"startups": [1, 2], "theme": "law", "target_market": "france"})
+    one = Params.model_validate({"startups": [2, 1, 2]})
+    two = Params.model_validate({"startups": [1, 2], "theme": " ", "target_market": "france"})
     assert dump_params(one) == dump_params(two)

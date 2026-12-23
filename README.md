@@ -63,15 +63,22 @@ Profiles are **living**: when there is new or changed information about a startu
 
 ### 3.2 Mine: generate ideas through lenses
 
-A **lens** is a named, self-contained strategy. Each lens has its own input parameters, such as a set of startups, a target market or a free-text theme, and outputs ideas. Initial lenses:
+A **lens** is a named, self-contained strategy that starts from startups and outputs ideas. Every lens starts from one of these:
+
+- the startups you select, without a limit
+- a description in your own words, such as "tools for restaurants"
+- by default, the most promising startups
+
+You also choose the number of ideas, 10 by default and 50 at most, and the target market. A lens gives fewer ideas when it doesn't find enough good ones. The lenses are:
 
 | Lens | What it does | Example output |
 |---|---|---|
+| **Trend cluster** | Finds the broad trends among the startups. Each one gives an idea that describes a vibe rather than a company, so it has no target market to choose, and the fields it doesn't need say "Not applicable". | "AI companies are becoming the service firm instead of selling it software" |
 | **Geographic arbitrage** | Takes a startup with strong traction that is absent from the target market and proposes a localized version. | "X, but for France", adapted to French regulation and buying habits |
-| **Vertical swap** | Keeps the problem and business model but applies them to a different customer segment or industry. | "X's workflow tool, for notaries" |
-| **Enabler swap** | Starts from an enabler specific to the target market (new regulation, public data release, subsidy scheme) and looks for profiles whose model fits it. | A US model that only becomes possible in France after a new mandate |
-| **Unbundle / rebundle** | Pulls one feature out of a large product to stand alone, or combines several point solutions into one. | One module of a large horizontal suite, sold separately |
-| **Trend cluster** | Groups similar profiles that share a problem, model or enabler, names the underlying trend and proposes what these startups leave open. | "Six startups automate customs brokerage: a tool for the importers who switch between brokers" |
+| **Vertical swap** | Works out the problem that startups solve, finds other industries with the same problem, compares them and keeps the best ones. | "X's workflow tool, for notaries" |
+| **Reconfigure** | Breaks the startups down into their products and services, and looks for a smarter way to recombine some of them into a new startup. | The order entry of one startup with the demand forecasts of another, for food wholesalers |
+
+A trend links to all its startups, which can then be the starting point of another lens.
 
 Every idea has these fields:
 
@@ -81,7 +88,6 @@ Every idea has these fields:
 - **What changed:** what is different from the inspirations (geography, vertical, model, etc.)
 - **Target market:** the market it is aimed at
 - **Breakdown:** the same fields as a profile (problem, customer, model, distribution, enabler)
-- **Sources:** the web pages that prove its enabler, for the enabler swap lens
 
 Lens runs are **idempotent**: running a lens again with the same parameters on unchanged profiles does not produce duplicate ideas. A run can be forced to get new ideas from the same profiles.
 
@@ -148,4 +154,4 @@ You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 or 
    - the dashboard: `pnpm dev` in `frontend/`
 6. Open http://localhost:5173 and launch an ingestion from **Sources**.
 
-The first ingestion covers about 2,400 startups, takes about 20 minutes and costs about $2. A lens run costs about $0.20 for five ideas, or $0.50 for enabler swap, which searches the web, and an assessment about $0.25. The models used, the most a run can spend and how far back each source goes are set in `backend/config.toml`.
+The first ingestion covers about 2,400 startups, takes about 20 minutes and costs about $2. A lens run costs about $0.50 for ten ideas, and an assessment about $0.25. The models used, the most a run can spend and how far back each source goes are set in `backend/config.toml`.

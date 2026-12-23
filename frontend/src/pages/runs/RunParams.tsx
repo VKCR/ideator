@@ -5,7 +5,7 @@ import { useLenses } from '@/api/lenses'
 import { useStartup } from '@/api/startups'
 import { ExternalLink } from '@/components/ExternalLink'
 import { Fact } from '@/components/Facts'
-import { LENS_CHOICES, MARKETS } from '@/lib/labels'
+import { MARKETS } from '@/lib/labels'
 import { readFields } from '@/lib/lensForm'
 
 /** What the user chose when launching the run. */
@@ -31,6 +31,7 @@ function MineParams({
 }) {
   const { data: lenses } = useLenses()
   const lens = lenses?.find(({ name }) => name === params.lens)
+  const labels: Record<string, string> = MARKETS
   const fields = lens ? readFields(lens.parameters) : []
   return (
     <>
@@ -54,7 +55,7 @@ function MineParams({
         if (value === undefined || value === '') return null
         return (
           <Fact key={field.name} label={field.label}>
-            {(field.kind === 'choice' && LENS_CHOICES[String(value)]) ||
+            {(field.kind === 'choice' && labels[String(value)]) ||
               String(value)}
           </Fact>
         )

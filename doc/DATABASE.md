@@ -59,7 +59,6 @@ A profile is regenerated from all its raw items when one of them has a more rece
 | `title`, `pitch`, `what_changed` | The idea itself |
 | `target_market` | France, EU or World |
 | Breakdown fields | Problem, customer, business model, distribution and enabler, as in `startups` |
-| `sources` | JSON: the number, title and address of the web pages that the idea relies on, empty unless its lens searched the web |
 
 ### `assessments`
 

@@ -9,7 +9,6 @@ from sqlalchemy.orm import selectinload
 
 from api.deps import MAX_INTEGER, IdPath, Page, PagingDep, SearchQuery, SessionDep
 from api.search import matches
-from citations import CitedPage
 from db.models import Assessment, Confidence, Idea, Market, Verdict
 
 router = APIRouter(prefix="/ideas", tags=["ideas"])
@@ -54,8 +53,6 @@ class IdeaDetail(IdeaSummary):
     business_model: str
     distribution: str
     enabler: str
-    # The web pages it relies on, if its lens searched the web.
-    sources: list[CitedPage]
     # Newest first.
     assessments: list[IdeaAssessment]
 

@@ -15,7 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { LENS_CHOICES } from '@/lib/labels'
+import { MARKETS } from '@/lib/labels'
 import {
   initialValues,
   readFields,
@@ -101,10 +101,6 @@ function LensForm({
   const [values, setValues] = useState(() => initialValues(fields))
   const [force, setForce] = useState(false)
   const launch = useLaunchRun()
-  const hasTooMany = fields.some(
-    (field) =>
-      field.kind === 'startups' && startups.length > (field.max ?? Infinity),
-  )
 
   return (
     <form
@@ -154,7 +150,7 @@ function LensForm({
         </p>
       )}
       <DialogFooter>
-        <Button type="submit" disabled={launch.isPending || hasTooMany}>
+        <Button type="submit" disabled={launch.isPending}>
           Launch
         </Button>
       </DialogFooter>
@@ -172,15 +168,13 @@ function Field({
   onChange: (value: string) => void
 }) {
   if (field.kind === 'choice') {
+    const labels: Record<string, string> = MARKETS
     return (
       <LabelledSelect
         label={field.label}
         description={field.description}
         options={Object.fromEntries(
-          field.options.map((option) => [
-            option,
-            LENS_CHOICES[option] ?? option,
-          ]),
+          field.options.map((option) => [option, labels[option] ?? option]),
         )}
         value={value}
         onChange={onChange}
@@ -214,17 +208,11 @@ function ChosenStartups({
   return (
     <div className="space-y-1.5 text-sm">
       <div className="font-medium">{field.label}</div>
-      <p className="text-muted-foreground">
+      <p className="max-h-32 overflow-y-auto text-muted-foreground">
         {startups.length
           ? startups.map(({ name }) => name).join(', ')
           : `${field.description ?? ''} Select some in the list to choose them yourself.`}
       </p>
-      {field.max !== undefined && startups.length > field.max && (
-        <p role="alert" className="text-destructive">
-          This lens takes {field.max} startups at most, and {startups.length}{' '}
-          are selected.
-        </p>
-      )}
     </div>
   )
 }

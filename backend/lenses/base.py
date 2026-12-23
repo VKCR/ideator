@@ -8,8 +8,9 @@ from pydantic import BaseModel
 from sqlalchemy import select
 
 from actions.base import RunContext
-from citations import CitedPage
 from db.models import Action, Market, Run, RunStatus, Startup
+
+NOT_APPLICABLE = "Not applicable"
 
 
 @dataclass(frozen=True)
@@ -17,15 +18,14 @@ class NewIdea:
     title: str
     pitch: str
     what_changed: str
-    target_market: Market
-    problem: str
-    customer: str
-    business_model: str
-    distribution: str
     enabler: str
     inspirations: tuple[int, ...]
-    # The web pages it relies on.
-    sources: tuple[CitedPage, ...] = ()
+    target_market: Market = Market.WORLD
+    # A trend is not a company to start, so it has none of these.
+    problem: str = NOT_APPLICABLE
+    customer: str = NOT_APPLICABLE
+    business_model: str = NOT_APPLICABLE
+    distribution: str = NOT_APPLICABLE
 
 
 @dataclass

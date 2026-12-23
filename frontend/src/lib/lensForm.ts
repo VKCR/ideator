@@ -13,7 +13,7 @@ export type LensField = BaseField &
     | { kind: 'choice'; options: string[]; initial: string }
     | { kind: 'number'; min?: number; max?: number; initial: string }
     | { kind: 'text'; maxLength?: number; initial: string }
-    | { kind: 'startups'; max?: number }
+    | { kind: 'startups' }
   )
 
 /** What the user typed or chose, by field. The startups are kept apart. */
@@ -29,7 +29,6 @@ interface Property {
   minimum?: number
   maximum?: number
   maxLength?: number
-  maxItems?: number
   hidden_with_startups?: boolean
   anyOf?: Property[]
 }
@@ -53,8 +52,7 @@ function readField(name: string, declared: Property): LensField {
   }
   const initial = property.default == null ? '' : String(property.default)
 
-  if (property.format === 'startups')
-    return { ...base, kind: 'startups', max: property.maxItems }
+  if (property.format === 'startups') return { ...base, kind: 'startups' }
   if (property.enum) {
     const [first = ''] = property.enum
     return {
