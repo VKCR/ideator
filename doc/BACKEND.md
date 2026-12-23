@@ -82,12 +82,12 @@ A page already scraped by a source is left to that source, and the run is skippe
 
 Every lens accepts the same parameters, declared in `lenses/common.py`: the startups chosen by the user or a theme that describes them, but not both, and the number of ideas. All but trend cluster add a target market. They then work in two steps:
 
-1. **Choose.** Give a model a one-line summary of each startup, and ask what to write about. With a theme, it sees the 200 startups whose embedding is the closest. Otherwise it sees those the user chose, or all of them, up to the 1,000 with the most traction. A pre-seed round does not count as traction, since some directories give one to nearly every company. Between startups with the same traction, those with the most complete profile come first.
+1. **Choose.** Give a model a one-line summary of each startup, and ask what to write about. With a theme, it sees the 1,000 startups whose embedding is the closest. Otherwise it sees those the user chose, or all of them, up to the 1,000 with the most traction. Trend cluster has no such limit, since a trend can start among startups that have no traction yet. A pre-seed round does not count as traction, since some directories give one to nearly every company. Between startups with the same traction, those with the most complete profile come first.
 2. **Write.** Write each idea with a separate call, from the full profile of its startups.
 
 | Lens | What the model chooses | What the ideas are written from |
 |---|---|---|
-| Trend cluster | Trends, each with 3 to 50 startups. A startup can belong to several | Up to 30 of the trend's startups. All of them are linked to the idea |
+| Trend cluster | Trends, each with 3 to 50 startups. A startup can belong to several | All the startups of the trend |
 | Geographic arbitrage | Startups absent from the target market. This step is left out if the user chose no more startups than the ideas asked for | The startup |
 | Vertical swap | At least twice as many verticals as ideas, each rated on pain, budget and reach. The best rated are kept and, between equals, those from different startups | The startup and the verticals it was preferred to |
 | Reconfigure | Pieces to combine, from one or more startups. With 60 startups or fewer, the model sees their full profiles | The startups and up to 15,000 characters of the pages about them |

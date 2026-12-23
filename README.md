@@ -67,7 +67,7 @@ A **lens** is a named, self-contained strategy that starts from startups and out
 
 - the startups you select, without a limit
 - a description in your own words, such as "tools for restaurants"
-- by default, the most promising startups
+- by default, the most promising startups, or all of them for trend cluster
 
 You also choose the number of ideas, 10 by default and 50 at most, and the target market. A lens gives fewer ideas when it doesn't find enough good ones. The lenses are:
 

@@ -25,7 +25,6 @@ def context(session: Session) -> RunContext:
 def startups(monkeypatch: pytest.MonkeyPatch) -> list[Startup]:
     """More startups than can be compared, from the closest to the theme to the furthest."""
     monkeypatch.setattr(lenses.common, "MAX_CANDIDATES", 2)
-    monkeypatch.setattr(lenses.common, "MAX_MATCHES", 2)
 
     async def embed(self: LLM, texts: list[str]) -> list[list[float]]:
         return [[1.0, 0.0] for _ in texts]

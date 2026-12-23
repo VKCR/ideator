@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import lenses.common
 import lenses.trend_cluster
 from db.models import Idea, Market, RunStatus
 from tests.fakes import FakeModels
@@ -53,12 +54,12 @@ def test_a_trend_has_placeholders_instead_of_a_company(session: Session, launch)
     }
 
 
-def test_a_large_trend_is_described_from_some_of_its_startups(
-    launch, saved, models: FakeModels, monkeypatch: pytest.MonkeyPatch
+def test_every_startup_is_compared(
+    launch, models: FakeModels, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(lenses.trend_cluster, "MAX_PROFILES", 2)
-    assert saved(launch("trend_cluster")) == [["Acme", "Globex", "Initech"]]
-    assert models.prompts[1].count("<startup ") == 2
+    monkeypatch.setattr(lenses.common, "MAX_CANDIDATES", 2)
+    launch("trend_cluster")
+    assert "4. " in models.prompts[0]
 
 
 def test_a_trend_has_a_maximum_size(launch, saved, trends, monkeypatch: pytest.MonkeyPatch) -> None:

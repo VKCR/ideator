@@ -28,10 +28,8 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_COUNT = 10
 MAX_COUNT = 50
-# How many startups a model compares, to limit the cost of a run.
+# How many startups a model compares, to limit the cost of a run, unless a lens needs them all.
 MAX_CANDIDATES = 1000
-# How many startups match a description.
-MAX_MATCHES = 200
 
 MARKET_NAMES = {
     Market.FRANCE: "France",
@@ -83,21 +81,21 @@ Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class LensParams(BaseModel):
-    """What every lens starts from: chosen startups, a description, or the most promising ones."""
+    """What every lens starts from: chosen startups, a description, or those it chooses itself."""
 
     model_config = ConfigDict(extra="forbid")
 
     startups: StartupIds = Field(
         default=[],
         title="Startups",
-        description="The startups to start from. By default, the most promising ones are used.",
+        description="The startups to start from. By default, the lens chooses them.",
         json_schema_extra={"format": "startups"},
     )
     theme: ShortText = Field(
         default="",
         title="Kind of startups",
         description="Describe them in your own words, such as “tools for restaurants”. Leave empty "
-        "for the most promising ones.",
+        "to let the lens choose.",
         json_schema_extra={"hidden_with_startups": True},
     )
     count: int = Field(default=DEFAULT_COUNT, ge=1, le=MAX_COUNT, title="Number of ideas")
@@ -252,17 +250,20 @@ def is_used(startup: Startup, ideas: list[Idea] | None) -> bool:
     )
 
 
-async def shortlist(context: RunContext, startups: list[Startup], theme: str = "") -> list[Startup]:
+async def shortlist(
+    context: RunContext, startups: list[Startup], theme: str = "", everything: bool = False
+) -> list[Startup]:
     """The startups to compare, those with the most traction first.
 
-    With a theme, they are those whose profile is the closest to it.
+    With a theme, they are those whose profile is the closest to it. Without one, or if it can't be
+    compared, `everything` lifts the limit on their number.
     """
     ranked = rank_by_traction(startups)
     if theme:
         [direction] = await embed_texts(context, [theme])
         if direction is not None:
-            return find_closest(ranked, direction, MAX_MATCHES)
-    return ranked[:MAX_CANDIDATES]
+            return find_closest(ranked, direction, MAX_CANDIDATES)
+    return ranked if everything else ranked[:MAX_CANDIDATES]
 
 
 def rank_by_traction(startups: list[Startup]) -> list[Startup]:
@@ -365,12 +366,14 @@ async def choose[T: BaseModel](
     market: Market | None = None,
     earlier: Iterable[Idea] = (),
     full_below: int = 0,
+    everything: bool = False,
 ) -> tuple[list[Startup], T]:
     """Ask a model what to write about. Returns the startups it saw, in order, and its answer.
 
-    It sees the full profile of the startups when there are at most `full_below`.
+    It sees the full profile of the startups when there are at most `full_below`, and all of them
+    with `everything`, unless a theme narrows them down.
     """
-    listed = await shortlist(context, startups, params.theme)
+    listed = await shortlist(context, startups, params.theme, everything)
     context.report(0.05, f"Comparing {len(listed)} startups")
     lines = [f"Target market: {MARKET_NAMES[market]}"] if market else []
     if params.theme:

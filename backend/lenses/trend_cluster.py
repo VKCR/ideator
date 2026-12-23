@@ -23,8 +23,6 @@ from lenses.common import (
 # How many startups make a trend.
 MIN_MEMBERS = 3
 MAX_MEMBERS = 50
-# How many of its startups a trend is described from, to limit the cost.
-MAX_PROFILES = 30
 
 SELECT_INSTRUCTIONS = f"""
 You spot the broad trends among startups. From a numbered list of startups, find the underlying
@@ -111,6 +109,8 @@ class TrendCluster:
             SELECT_INSTRUCTIONS,
             f"Number of trends to find: {pool.count}",
             earlier=distinct(earlier),
+            # A trend can start among startups that have no traction yet.
+            everything=True,
         )
         briefs: list[Brief] = []
         for trend in found.trends:
@@ -118,7 +118,7 @@ class TrendCluster:
             if len(numbers) < MIN_MEMBERS:
                 continue
             members = [listed[number - 1] for number in numbers][:MAX_MEMBERS]
-            profiles = [describe(startup) for startup in members[:MAX_PROFILES]]
+            profiles = [describe(startup) for startup in members]
             briefs.append(
                 Brief(
                     trend.name,
